@@ -1,0 +1,387 @@
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  LayoutDashboard,
+  Smartphone,
+  Bot,
+  MessageSquare,
+  Settings,
+  FileText,
+  HelpCircle,
+  Zap,
+  LogOut,
+  Boxes,
+  ShieldCheck,
+  AlertTriangle,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
+import { useState } from "react";
+import logo from "../../assets/logo.png";
+
+const BASE_NAV = [
+  {
+    section: "Geral",
+    links: [
+      { to: "/", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/instances", label: "Instâncias", icon: Smartphone },
+      { to: "/conversations", label: "Conversas", icon: MessageSquare },
+      { to: "/products", label: "Produtos", icon: Boxes },
+    ],
+  },
+];
+
+const BOTS_LINK = { to: "/bots", label: "Bots", icon: Bot };
+
+const MAIS_TAIL_LINKS = [
+  { to: "/settings", label: "Configurações", icon: Settings },
+  { to: "/docs", label: "Documentação", icon: FileText },
+  { to: "/support", label: "Suporte", icon: HelpCircle },
+];
+
+const ADMIN_LINK = { to: "/admin/users", label: "Admin", icon: ShieldCheck };
+
+function isTrialExpired(user) {
+  if (!user) return false;
+  if (user.plan_status === "expired") return true;
+  if (user.plan_expires_at) {
+    return new Date(user.plan_expires_at).getTime() < Date.now();
+  }
+  return false;
+}
+
+function NavItem({ to, label, icon: Icon, expanded, active }) {
+  return (
+    <Link
+      to={to}
+      title={!expanded ? label : undefined}
+      className={cn(
+        "relative flex items-center rounded-lg text-sm transition-all duration-150 outline-none",
+        expanded ? "gap-3 px-3 py-2" : "w-9 h-9 justify-center mx-auto",
+      )}
+      style={{
+        background: active ? "rgba(124,58,237,0.08)" : "transparent",
+        color: active ? "#A78BFA" : "var(--color-text-dim)",
+        borderLeft:
+          active && expanded ? "2px solid #7C3AED" : "2px solid transparent",
+        textDecoration: "none",
+      }}
+      onMouseEnter={(e) => {
+        if (!active) {
+          e.currentTarget.style.background = "rgba(124,58,237,0.04)";
+          e.currentTarget.style.color = "var(--color-text-muted)";
+        }
+      }}
+      onMouseLeave={(e) => {
+        if (!active) {
+          e.currentTarget.style.background = "transparent";
+          e.currentTarget.style.color = "var(--color-text-dim)";
+        }
+      }}
+    >
+      <Icon className="shrink-0" size={15} />
+      {expanded && (
+        <span
+          style={{
+            fontWeight: 500,
+            fontSize: 13,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {label}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+export function Sidebar() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const [expanded, setExpanded] = useState(false);
+
+  async function handleLogout() {
+    await logout();
+    navigate("/login");
+  }
+
+  const initials = user?.name
+    ?.split(" ")
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  const hasBotAccess = (user?.plan?.max_messages_per_month ?? 0) > 0;
+
+  const maisLinks = hasBotAccess
+    ? [BOTS_LINK, ...MAIS_TAIL_LINKS]
+    : MAIS_TAIL_LINKS;
+
+  const sections = [
+    ...BASE_NAV,
+    { section: "Mais", links: maisLinks },
+    ...(user?.is_admin
+      ? [{ section: "Administração", links: [ADMIN_LINK] }]
+      : []),
+  ];
+
+  const trialExpired = isTrialExpired(user);
+  const planName = user?.plan?.name || "seu plano atual";
+  const showUpgradeCard = trialExpired || !hasBotAccess;
+
+  return (
+    <aside
+      onMouseEnter={() => setExpanded(true)}
+      onMouseLeave={() => setExpanded(false)}
+      className={cn(
+        "relative flex h-screen flex-col py-5 shrink-0 transition-all duration-300 ease-in-out z-50 overflow-hidden",
+        expanded ? "w-52 px-3" : "w-[52px] px-2",
+      )}
+      style={{
+        background: "var(--color-surface-raised)",
+        borderRight: "1px solid var(--color-surface-border)",
+      }}
+    >
+      {/* Logo */}
+      <div
+        className={cn(
+          "mb-6 flex items-center shrink-0",
+          expanded ? "gap-2.5 px-1" : "justify-center",
+        )}
+      >
+        <div
+          className="flex shrink-0 items-center justify-center rounded-lg"
+          style={{
+            width: 35,
+            height: 35,
+            background: "linear-gradient(135deg, #4f46e5, #7c3aed)",
+            flexShrink: 0,
+          }}
+        >
+          <img
+            src={logo}
+            alt="OrionHub"
+            style={{
+              width: 100,
+              height: 100,
+              objectFit: "contain",
+              filter: "brightness(10)",
+            }}
+          />
+        </div>
+        {expanded && (
+          <span
+            style={{
+              whiteSpace: "nowrap",
+              fontSize: 14,
+              fontWeight: 700,
+              color: "var(--color-text-primary)",
+              letterSpacing: "-0.3px",
+            }}
+          >
+            OrionHub<span style={{ color: "#A855F7" }}>.Space</span>
+          </span>
+        )}
+      </div>
+
+      {/* Nav */}
+      <div className="flex flex-col gap-5 flex-1 overflow-hidden">
+        {sections.map(({ section, links }) => (
+          <div key={section}>
+            {expanded && (
+              <p
+                style={{
+                  padding: "0 4px 6px",
+                  fontSize: 10,
+                  fontWeight: 600,
+                  letterSpacing: "0.8px",
+                  textTransform: "uppercase",
+                  color: "var(--color-surface-border-deep)",
+                }}
+              >
+                {section}
+              </p>
+            )}
+            <nav className="flex flex-col gap-0.5">
+              {links.map(({ to, label, icon }) => (
+                <NavItem
+                  key={to}
+                  to={to}
+                  label={label}
+                  icon={icon}
+                  expanded={expanded}
+                  active={pathname === to}
+                />
+              ))}
+            </nav>
+          </div>
+        ))}
+      </div>
+
+      {/* Bottom */}
+      <div className="flex flex-col gap-2 shrink-0">
+        {/* Card de plano/upgrade — dinâmico, referencia o plano real */}
+        {expanded && showUpgradeCard && (
+          <div
+            style={{
+              borderRadius: 10,
+              padding: 12,
+              marginBottom: 4,
+              border: trialExpired
+                ? "1px solid rgba(248,113,113,0.25)"
+                : "1px solid rgba(124,58,237,0.18)",
+              background: trialExpired
+                ? "rgba(248,113,113,0.06)"
+                : "rgba(124,58,237,0.06)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                marginBottom: 4,
+              }}
+            >
+              {trialExpired ? (
+                <AlertTriangle size={12} style={{ color: "#f87171" }} />
+              ) : (
+                <Zap size={12} style={{ color: "#A78BFA" }} />
+              )}
+              <p
+                style={{
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: "var(--color-text-primary)",
+                }}
+              >
+                {trialExpired ? (
+                  "Seu teste expirou"
+                ) : (
+                  <>
+                    Plano <span style={{ color: "#A855F7" }}>{planName}</span>
+                  </>
+                )}
+              </p>
+            </div>
+            <p
+              style={{
+                fontSize: 11,
+                color: "var(--color-text-ghost)",
+                lineHeight: 1.6,
+                marginBottom: 10,
+              }}
+            >
+              {trialExpired
+                ? "Assine um plano para reconectar suas instâncias e voltar a usar o catálogo."
+                : "Seu plano atual não inclui Bot de IA. Faça upgrade para automatizar atendimentos."}
+            </p>
+            <button
+              onClick={() => navigate("/settings")}
+              style={{
+                width: "100%",
+                borderRadius: 7,
+                padding: "7px 0",
+                fontSize: 12,
+                fontWeight: 600,
+                color: "#fff",
+                border: "none",
+                cursor: "pointer",
+                background: trialExpired
+                  ? "linear-gradient(135deg, #ef4444, #f87171)"
+                  : "linear-gradient(135deg, #4f46e5, #7c3aed)",
+                transition: "opacity 0.15s",
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
+              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+            >
+              {trialExpired ? "Assinar plano" : "Fazer upgrade"}
+            </button>
+          </div>
+        )}
+
+        {/* User / logout */}
+        <button
+          onClick={handleLogout}
+          title={!expanded ? "Sair" : undefined}
+          className={cn(
+            "group flex items-center rounded-lg p-2 transition-colors",
+            expanded ? "gap-2.5" : "justify-center",
+          )}
+          style={{
+            border: "1px solid var(--color-surface-border)",
+            background: "var(--color-surface-base)",
+            cursor: "pointer",
+            width: "100%",
+          }}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.background = "rgba(248,113,113,0.05)")
+          }
+          onMouseLeave={(e) =>
+            (e.currentTarget.style.background = "var(--color-surface-base)")
+          }
+        >
+          <div
+            style={{
+              width: 26,
+              height: 26,
+              borderRadius: 7,
+              background: "rgba(124,58,237,0.15)",
+              border: "1px solid rgba(124,58,237,0.2)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 10,
+              fontWeight: 700,
+              color: "#a78bfa",
+              flexShrink: 0,
+            }}
+          >
+            {initials}
+          </div>
+          {expanded && (
+            <>
+              <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+                <p
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 500,
+                    color: "var(--color-text-secondary)",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {user?.name}
+                </p>
+                <p
+                  style={{
+                    fontSize: 10,
+                    color: "var(--color-text-ghost)",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {user?.email}
+                </p>
+              </div>
+              <LogOut
+                size={13}
+                style={{
+                  flexShrink: 0,
+                  color: "var(--color-surface-border-deep)",
+                  transition: "color 0.15s",
+                }}
+                className="group-hover:text-red-400"
+              />
+            </>
+          )}
+        </button>
+      </div>
+    </aside>
+  );
+}
