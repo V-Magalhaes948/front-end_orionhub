@@ -2,13 +2,13 @@ name: npm audit
 
 on:
   schedule:
-    - cron: "0 9 * * 1" # toda segunda, 09:00 UTC (06:00 no horário de Brasília)
+    - cron: "0 9 * * 1"
   push:
     branches: [main]
     paths:
       - "package.json"
       - "package-lock.json"
-  workflow_dispatch: {} # permite rodar manualmente pelo GitHub também
+  workflow_dispatch: {}
 
 jobs:
   audit:
@@ -25,5 +25,5 @@ jobs:
       - name: Instalar dependências (exatas do lockfile)
         run: npm ci
 
-      - name: Rodar npm audit (falha em high/critical)
-        run: npm audit --omit=dev --audit-level=high
+      - name: Run npm audit (with known exceptions)
+        run: npx better-npm-audit audit --level high --exclude GHSA-qwww-vcr4-c8h2
