@@ -16,7 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
-import logo from "../../assets/logo.png";
+import logo from "../../assets/logo-preenchida.png";
 
 const BASE_NAV = [
   {
@@ -165,8 +165,8 @@ export function Sidebar() {
             src={logo}
             alt="OrionHub"
             style={{
-              width: 100,
-              height: 100,
+              width: 24,
+              height: 24,
               objectFit: "contain",
               filter: "brightness(10)",
             }}

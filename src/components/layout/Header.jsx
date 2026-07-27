@@ -196,7 +196,7 @@ export function Header() {
           />
           <input
             type="text"
-            placeholder="Buscar..."
+            placeholder="Busque por instâncias, bots e conversas..."
             value={query}
             className="field-input"
             onFocus={() => {
@@ -275,7 +275,7 @@ export function Header() {
                     label: "Instâncias",
                     icon: Smartphone,
                     items: results.instances,
-                    getLabel: (i) => i.instance_id,
+                    getLabel: (i) => i.name,
                     onClick: () => navigate("/instances"),
                   },
                   {
