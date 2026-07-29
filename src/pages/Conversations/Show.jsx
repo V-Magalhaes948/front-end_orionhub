@@ -36,14 +36,16 @@ export function ConversationShow() {
   useEffect(() => {
     const socket = getSocket();
 
+    function joinRoom() {
+      socket.emit("join:conversation", id);
+    }
+
     function handleNewMessage(msg) {
       setMessages((prev) =>
         prev.find((m) => m.id === msg.id) ? prev : [...prev, msg],
       );
     }
 
-    // Disparado pelo backend quando um flow é concluído e a conversa é
-    // encerrada automaticamente (sem precisar de ação manual do usuário).
     function handleConversationClosed(payload) {
       if (String(payload?.id) !== String(id)) return;
       setConversation((prev) =>
@@ -52,11 +54,13 @@ export function ConversationShow() {
       toast.info("Conversa encerrada automaticamente pelo fluxo");
     }
 
-    socket.emit("join:conversation", id);
+    joinRoom(); // entra imediatamente se já conectado
+    socket.on("connect", joinRoom); // reentra a cada reconexão
     socket.on("message:new", handleNewMessage);
     socket.on("conversation:closed", handleConversationClosed);
 
     return () => {
+      socket.off("connect", joinRoom);
       socket.off("message:new", handleNewMessage);
       socket.off("conversation:closed", handleConversationClosed);
     };
