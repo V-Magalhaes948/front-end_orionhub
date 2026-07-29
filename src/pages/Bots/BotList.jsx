@@ -162,20 +162,16 @@ export function BotList({
                       <span className="text-xs" style={{ color: mode.color }}>
                         {mode.label}
                       </span>
-                      {bot.instance?.instance_id && (
+                      {bot.instance?.instance?.name && (
                         <>
                           <span
-                            className="text-xs"
                             style={{
                               color: "var(--color-surface-border-deep)",
                             }}
                           >
                             ·
                           </span>
-                          <span
-                            className="text-xs"
-                            style={{ color: "var(--color-text-ghost)" }}
-                          >
+                          <span style={{ color: "var(--color-text-ghost)" }}>
                             {bot.instance.instance.name}
                           </span>
                         </>
