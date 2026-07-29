@@ -4,7 +4,7 @@ let socket = null;
 
 function getSocketUrl() {
   const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:3001";
-  return apiUrl.replace(/\/api\/?$/, ""); // remove o /api do final
+  return apiUrl.replace(/\/api\/?$/, "");
 }
 
 export function getSocket() {

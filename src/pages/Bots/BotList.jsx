@@ -176,7 +176,7 @@ export function BotList({
                             className="text-xs"
                             style={{ color: "var(--color-text-ghost)" }}
                           >
-                            {bot.instance.instance_id}
+                            {bot.instance.instance.name}
                           </span>
                         </>
                       )}

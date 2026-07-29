@@ -31,7 +31,7 @@ import {
 import { useState, useEffect, useRef } from "react";
 
 const ROUTE_LABELS = {
-  "/": "Dashboard",
+  "/dashboard": "Dashboard",
   "/instances": "Instâncias",
   "/conversations": "Conversas",
   "/products": "Produtos",
@@ -39,6 +39,7 @@ const ROUTE_LABELS = {
   "/settings": "Configurações",
   "/docs": "Documentação",
   "/support": "Suporte",
+  "/refund-policy": "Reembolso",
 };
 
 function IconBtn({ onClick, children, title }) {
@@ -160,7 +161,7 @@ export function Header() {
         style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}
       >
         <Link
-          to="/"
+          to="/dashboard"
           className="breadcrumb-item"
           style={{ fontSize: 12, textDecoration: "none" }}
         >

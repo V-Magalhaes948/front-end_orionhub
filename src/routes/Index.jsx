@@ -18,6 +18,21 @@ const Register = lazy(() =>
 const Dashboard = lazy(() =>
   import("@/pages/Dashboard/Index").then((m) => ({ default: m.Dashboard })),
 );
+const Documentation = lazy(() =>
+  import("@/pages/Documentation/Index").then((m) => ({
+    default: m.Documentation,
+  })),
+);
+const Support = lazy(() =>
+  import("@/pages/Support/Index").then((m) => ({
+    default: m.Support,
+  })),
+);
+const RefundPolicy = lazy(() =>
+  import("@/pages/RefundPolicy/Index").then((m) => ({
+    default: m.RefundPolicy,
+  })),
+);
 const Instances = lazy(() =>
   import("@/pages/Instances/Index").then((m) => ({ default: m.Instances })),
 );
@@ -66,6 +81,30 @@ export function AppRoutes() {
             element={
               <PrivateRoute>
                 <Dashboard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/docs"
+            element={
+              <PrivateRoute>
+                <Documentation />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/support"
+            element={
+              <PrivateRoute>
+                <Support />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/refund-policy"
+            element={
+              <PrivateRoute>
+                <RefundPolicy />
               </PrivateRoute>
             }
           />

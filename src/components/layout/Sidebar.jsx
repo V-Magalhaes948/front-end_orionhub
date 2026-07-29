@@ -12,6 +12,7 @@ import {
   Boxes,
   ShieldCheck,
   AlertTriangle,
+  Undo2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -22,7 +23,7 @@ const BASE_NAV = [
   {
     section: "Geral",
     links: [
-      { to: "/", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
       { to: "/instances", label: "Instâncias", icon: Smartphone },
       { to: "/conversations", label: "Conversas", icon: MessageSquare },
       { to: "/products", label: "Produtos", icon: Boxes },
@@ -36,6 +37,7 @@ const MAIS_TAIL_LINKS = [
   { to: "/settings", label: "Configurações", icon: Settings },
   { to: "/docs", label: "Documentação", icon: FileText },
   { to: "/support", label: "Suporte", icon: HelpCircle },
+  { to: "/refund-policy", label: "Reembolso", icon: Undo2 },
 ];
 
 const ADMIN_LINK = { to: "/admin/users", label: "Admin", icon: ShieldCheck };

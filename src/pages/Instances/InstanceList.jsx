@@ -38,11 +38,6 @@ function InstanceSkeleton() {
   );
 }
 
-// ---------------------------------------------------------------------------
-// InstanceList — corpo do painel abaixo da barra de criação: skeleton
-// enquanto carrega, estado de erro, estado vazio, ou a lista de
-// InstanceRow. Puramente apresentacional.
-// ---------------------------------------------------------------------------
 export function InstanceList({
   instances,
   loading,
