@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { PrivateRoute } from "./PrivateRoute";
 import { RequireAdmin } from "@/routes/RequireAdmin";
 import { PageLoader } from "@/components/ui/PageLoader";
+import { NavigationProgress } from "@/components/ui/NavigationProgress";
 
 const ConversationShow = lazy(() =>
   import("@/pages/Conversations/Show").then((m) => ({
@@ -69,6 +70,7 @@ const ResetPassword = lazy(() =>
 export function AppRoutes() {
   return (
     <BrowserRouter>
+      <NavigationProgress />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/login" element={<Login />} />
