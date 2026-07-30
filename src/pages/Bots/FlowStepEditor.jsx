@@ -344,6 +344,7 @@ export function FlowStepEditor({
                       nextStepContent={steps[index + 1]?.content ?? null}
                       testCount={testCount}
                       onTestCountChange={onTestCountChange}
+                      hasFlow={hasFlow}
                     />
                   </div>
 

@@ -9,6 +9,7 @@ export function StepTestPanel({
   nextStepContent,
   testCount,
   onTestCountChange,
+  hasFlow,
 }) {
   const [open, setOpen] = useState(false);
   const [userMessage, setUserMessage] = useState("");
@@ -57,7 +58,8 @@ export function StepTestPanel({
     <div className="flex flex-col gap-2">
       <button
         type="button"
-        onClick={() => setOpen(!open)}
+        onClick={() => hasFlow && setOpen(!open)}
+        disabled={!hasFlow}
         className="flex items-center gap-1.5 self-start transition-colors"
         style={{
           height: 26,
@@ -67,22 +69,31 @@ export function StepTestPanel({
             ? "1px solid rgba(124,58,237,0.5)"
             : "1px solid var(--color-surface-border)",
           background: open ? "rgba(124,58,237,0.06)" : "transparent",
-          color: open ? "#A855F7" : "var(--color-text-ghost)",
+          color: !hasFlow
+            ? "var(--color-text-ghost)"
+            : open
+              ? "#A855F7"
+              : "var(--color-text-ghost)",
           fontSize: 11,
           fontWeight: 500,
-          cursor: "pointer",
+          cursor: hasFlow ? "pointer" : "not-allowed",
+          opacity: hasFlow ? 1 : 0.5,
         }}
         onMouseEnter={(e) => {
-          if (!open) e.currentTarget.style.color = "#A855F7";
+          if (hasFlow && !open) e.currentTarget.style.color = "#A855F7";
         }}
         onMouseLeave={(e) => {
-          if (!open) e.currentTarget.style.color = "var(--color-text-ghost)";
+          if (hasFlow && !open)
+            e.currentTarget.style.color = "var(--color-text-ghost)";
         }}
+        title={!hasFlow ? "Salve o fluxo antes de testar as etapas" : undefined}
       >
         <Play className="size-3" /> {open ? "Fechar teste" : "Testar etapa"}
       </button>
       <span style={{ fontSize: 10.5, color: "var(--color-text-ghost)" }}>
-        {testCount}/5 testes usados
+        {hasFlow
+          ? `${testCount}/5 testes usados`
+          : "Salve o fluxo para liberar o teste de etapas"}
       </span>
 
       {open && (
