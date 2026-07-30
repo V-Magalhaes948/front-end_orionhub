@@ -8,6 +8,7 @@ import api from "@/services/api";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthInput } from "@/components/auth/AuthInput";
 import { MailIcon, CheckIcon } from "@/components/auth/Icons";
+import { NoIndex } from "@/components/auth/NoIndex";
 
 const schema = z.object({
   email: z.string().email("E-mail inválido"),
@@ -31,8 +32,6 @@ export function ForgotPassword() {
   async function onSubmit(data) {
     try {
       await api.post("/auth/forgot-password", { email: data.email });
-      // Backend sempre responde 200 igual, exista ou não o e-mail —
-      // então o front só precisa mostrar o estado de "enviado".
       setSent(true);
     } catch (error) {
       if (error.response?.status === 429) {
@@ -47,61 +46,64 @@ export function ForgotPassword() {
   }
 
   return (
-    <AuthLayout
-      heroLines={["Recupere", "o acesso"]}
-      heroHighlight="com segurança."
-      heroDescription="Enviamos um link de redefinição direto para o seu e-mail cadastrado."
-      stats={STATS}
-      pageTitle={sent ? null : "Esqueceu a senha?"}
-      pageSubtitle={
-        sent ? null : "Informe seu e-mail e enviaremos um link de redefinição"
-      }
-    >
-      {sent ? (
-        <div className="auth-success">
-          <div className="auth-success-icon">
-            <CheckIcon />
-          </div>
+    <>
+      <NoIndex />
+      <AuthLayout
+        heroLines={["Recupere", "o acesso"]}
+        heroHighlight="com segurança."
+        heroDescription="Enviamos um link de redefinição direto para o seu e-mail cadastrado."
+        stats={STATS}
+        pageTitle={sent ? null : "Esqueceu a senha?"}
+        pageSubtitle={
+          sent ? null : "Informe seu e-mail e enviaremos um link de redefinição"
+        }
+      >
+        {sent ? (
+          <div className="auth-success">
+            <div className="auth-success-icon">
+              <CheckIcon />
+            </div>
 
-          <div>
-            <h3 className="auth-success-title sg">Verifique seu e-mail</h3>
-            <p className="auth-success-text">
-              Se o e-mail informado estiver cadastrado, você vai receber um link
-              de redefinição em instantes. O link expira em 30 minutos.
-            </p>
-          </div>
+            <div>
+              <h3 className="auth-success-title sg">Verifique seu e-mail</h3>
+              <p className="auth-success-text">
+                Se o e-mail informado estiver cadastrado, você vai receber um
+                link de redefinição em instantes. O link expira em 30 minutos.
+              </p>
+            </div>
 
-          <Link to="/login" className="auth-back-link sg">
-            ← Voltar para o login
-          </Link>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="auth-form">
-          <AuthInput
-            label="E-mail"
-            type="email"
-            placeholder="seu@email.com"
-            icon={<MailIcon />}
-            error={errors.email?.message}
-            {...register("email")}
-          />
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="auth-submit-btn sg"
-          >
-            {isSubmitting ? "Enviando..." : "Enviar link de redefinição"}
-          </button>
-
-          <p className="auth-footer-text">
-            Lembrou a senha?{" "}
-            <Link to="/login" className="auth-footer-link">
-              Entrar
+            <Link to="/login" className="auth-back-link sg">
+              ← Voltar para o login
             </Link>
-          </p>
-        </form>
-      )}
-    </AuthLayout>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit(onSubmit)} className="auth-form">
+            <AuthInput
+              label="E-mail"
+              type="email"
+              placeholder="seu@email.com"
+              icon={<MailIcon />}
+              error={errors.email?.message}
+              {...register("email")}
+            />
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="auth-submit-btn sg"
+            >
+              {isSubmitting ? "Enviando..." : "Enviar link de redefinição"}
+            </button>
+
+            <p className="auth-footer-text">
+              Lembrou a senha?{" "}
+              <Link to="/login" className="auth-footer-link">
+                Entrar
+              </Link>
+            </p>
+          </form>
+        )}
+      </AuthLayout>
+    </>
   );
 }

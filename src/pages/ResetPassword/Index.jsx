@@ -8,6 +8,7 @@ import api from "@/services/api";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthInput } from "@/components/auth/AuthInput";
 import { LockIcon, CheckIcon } from "@/components/auth/Icons";
+import { NoIndex } from "@/components/auth/NoIndex";
 
 const schema = z
   .object({
@@ -50,66 +51,71 @@ export function ResetPassword() {
   }
 
   return (
-    <AuthLayout
-      heroLines={["Crie uma", "nova senha"]}
-      heroHighlight="e siga em frente."
-      heroDescription="Ao confirmar, todas as suas sessões ativas serão encerradas por segurança."
-      pageTitle={!token || done ? null : "Nova senha"}
-      pageSubtitle={
-        !token || done ? null : "Escolha uma senha forte para sua conta"
-      }
-    >
-      {!token ? (
-        <div className="auth-success">
-          <h3 className="auth-success-title sg" style={{ marginBottom: 4 }}>
-            Link inválido
-          </h3>
-          <p className="auth-success-text">
-            Esse link de redefinição não é válido. Solicite um novo.
-          </p>
-          <Link to="/forgot-password" className="auth-back-link sg">
-            ← Pedir novo link
-          </Link>
-        </div>
-      ) : done ? (
-        <div className="auth-success">
-          <div className="auth-success-icon">
-            <CheckIcon />
+    <>
+      <NoIndex />
+      <AuthLayout
+        heroLines={["Crie uma", "nova senha"]}
+        heroHighlight="e siga em frente."
+        heroDescription="Ao confirmar, todas as suas sessões ativas serão encerradas por segurança."
+        pageTitle={!token || done ? null : "Nova senha"}
+        pageSubtitle={
+          !token || done ? null : "Escolha uma senha forte para sua conta"
+        }
+      >
+        {!token ? (
+          <div className="auth-success">
+            <h3 className="auth-success-title sg" style={{ marginBottom: 4 }}>
+              Link inválido
+            </h3>
+            <p className="auth-success-text">
+              Esse link de redefinição não é válido. Solicite um novo.
+            </p>
+            <Link to="/forgot-password" className="auth-back-link sg">
+              ← Pedir novo link
+            </Link>
           </div>
-          <div>
-            <h3 className="auth-success-title sg">Senha redefinida</h3>
-            <p className="auth-success-text">Redirecionando para o login...</p>
+        ) : done ? (
+          <div className="auth-success">
+            <div className="auth-success-icon">
+              <CheckIcon />
+            </div>
+            <div>
+              <h3 className="auth-success-title sg">Senha redefinida</h3>
+              <p className="auth-success-text">
+                Redirecionando para o login...
+              </p>
+            </div>
           </div>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="auth-form">
-          <AuthInput
-            label="Nova senha"
-            type="password"
-            placeholder="••••••••"
-            icon={<LockIcon />}
-            error={errors.password?.message}
-            {...register("password")}
-          />
+        ) : (
+          <form onSubmit={handleSubmit(onSubmit)} className="auth-form">
+            <AuthInput
+              label="Nova senha"
+              type="password"
+              placeholder="••••••••"
+              icon={<LockIcon />}
+              error={errors.password?.message}
+              {...register("password")}
+            />
 
-          <AuthInput
-            label="Confirmar nova senha"
-            type="password"
-            placeholder="••••••••"
-            icon={<LockIcon />}
-            error={errors.confirmPassword?.message}
-            {...register("confirmPassword")}
-          />
+            <AuthInput
+              label="Confirmar nova senha"
+              type="password"
+              placeholder="••••••••"
+              icon={<LockIcon />}
+              error={errors.confirmPassword?.message}
+              {...register("confirmPassword")}
+            />
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="auth-submit-btn sg"
-          >
-            {isSubmitting ? "Redefinindo..." : "Redefinir senha"}
-          </button>
-        </form>
-      )}
-    </AuthLayout>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="auth-submit-btn sg"
+            >
+              {isSubmitting ? "Redefinindo..." : "Redefinir senha"}
+            </button>
+          </form>
+        )}
+      </AuthLayout>
+    </>
   );
 }

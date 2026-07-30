@@ -7,6 +7,7 @@ import api from "@/services/api";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthInput } from "@/components/auth/AuthInput";
 import { MailIcon, LockIcon, UserIcon } from "@/components/auth/Icons";
+import { NoIndex } from "@/components/auth/NoIndex";
 
 const schema = z
   .object({
@@ -49,68 +50,71 @@ export function Register() {
   }
 
   return (
-    <AuthLayout
-      heroLines={["Automação", "WhatsApp"]}
-      heroHighlight="com IA real."
-      heroDescription="Conecte instâncias, crie bots inteligentes e atenda em escala — sem código."
-      pageTitle="Comece gratuitamente"
-      pageSubtitle="Crie sua conta em menos de"
-      pageSubtitleHighlight="1 minuto"
-    >
-      <form onSubmit={handleSubmit(onSubmit)} className="auth-form">
-        <AuthInput
-          label="Nome completo"
-          type="text"
-          placeholder="Seu nome completo"
-          icon={<UserIcon />}
-          error={errors.name?.message}
-          {...register("name")}
-        />
-
-        <AuthInput
-          label="E-mail"
-          type="email"
-          placeholder="seu@email.com"
-          icon={<MailIcon />}
-          error={errors.email?.message}
-          {...register("email")}
-        />
-
-        <div className="auth-field-row">
+    <>
+      <NoIndex />
+      <AuthLayout
+        heroLines={["Automação", "WhatsApp"]}
+        heroHighlight="com IA real."
+        heroDescription="Conecte instâncias, crie bots inteligentes e atenda em escala — sem código."
+        pageTitle="Comece gratuitamente"
+        pageSubtitle="Crie sua conta em menos de"
+        pageSubtitleHighlight="1 minuto"
+      >
+        <form onSubmit={handleSubmit(onSubmit)} className="auth-form">
           <AuthInput
-            label="Senha"
-            type="password"
-            placeholder="••••••••"
-            icon={<LockIcon />}
-            error={errors.password?.message}
-            {...register("password")}
+            label="Nome completo"
+            type="text"
+            placeholder="Seu nome completo"
+            icon={<UserIcon />}
+            error={errors.name?.message}
+            {...register("name")}
           />
 
           <AuthInput
-            label="Confirmar senha"
-            type="password"
-            placeholder="••••••••"
-            icon={<LockIcon />}
-            error={errors.confirmPassword?.message}
-            {...register("confirmPassword")}
+            label="E-mail"
+            type="email"
+            placeholder="seu@email.com"
+            icon={<MailIcon />}
+            error={errors.email?.message}
+            {...register("email")}
           />
-        </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="auth-submit-btn sg"
-        >
-          {isSubmitting ? "Criando conta..." : "Criar conta grátis"}
-        </button>
+          <div className="auth-field-row">
+            <AuthInput
+              label="Senha"
+              type="password"
+              placeholder="••••••••"
+              icon={<LockIcon />}
+              error={errors.password?.message}
+              {...register("password")}
+            />
 
-        <p className="auth-footer-text">
-          Já tem conta?{" "}
-          <Link to="/login" className="auth-footer-link">
-            Entrar
-          </Link>
-        </p>
-      </form>
-    </AuthLayout>
+            <AuthInput
+              label="Confirmar senha"
+              type="password"
+              placeholder="••••••••"
+              icon={<LockIcon />}
+              error={errors.confirmPassword?.message}
+              {...register("confirmPassword")}
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="auth-submit-btn sg"
+          >
+            {isSubmitting ? "Criando conta..." : "Criar conta grátis"}
+          </button>
+
+          <p className="auth-footer-text">
+            Já tem conta?{" "}
+            <Link to="/login" className="auth-footer-link">
+              Entrar
+            </Link>
+          </p>
+        </form>
+      </AuthLayout>
+    </>
   );
 }
