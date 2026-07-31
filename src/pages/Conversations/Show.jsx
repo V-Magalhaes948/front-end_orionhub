@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { conversationsService } from "@/services/conversations";
 import { messagesService } from "@/services/messages";
-import { ArrowLeft, Send, X } from "lucide-react";
+import { ArrowLeft, Send, X, PlayCircle, AlertTriangle } from "lucide-react";
 import { getSocket } from "@/lib/socket";
 import ReactMarkdown from "react-markdown";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ export function ConversationShow() {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  const [resuming, setResuming] = useState(false);
   const bottomRef = useRef(null);
 
   useEffect(() => {
@@ -54,15 +55,34 @@ export function ConversationShow() {
       toast.info("Conversa encerrada automaticamente pelo fluxo");
     }
 
+    function handleConversationWaiting(payload) {
+      if (String(payload?.id) !== String(id)) return;
+      setConversation((prev) =>
+        prev ? { ...prev, status: payload.status ?? "waiting" } : prev,
+      );
+      toast.info("O bot pausou o atendimento e está aguardando você");
+    }
+
+    function handleConversationResumed(payload) {
+      if (String(payload?.id) !== String(id)) return;
+      setConversation((prev) =>
+        prev ? { ...prev, status: payload.status ?? "open" } : prev,
+      );
+    }
+
     joinRoom(); // entra imediatamente se já conectado
     socket.on("connect", joinRoom); // reentra a cada reconexão
     socket.on("message:new", handleNewMessage);
     socket.on("conversation:closed", handleConversationClosed);
+    socket.on("conversation:waiting", handleConversationWaiting);
+    socket.on("conversation:resumed", handleConversationResumed);
 
     return () => {
       socket.off("connect", joinRoom);
       socket.off("message:new", handleNewMessage);
       socket.off("conversation:closed", handleConversationClosed);
+      socket.off("conversation:waiting", handleConversationWaiting);
+      socket.off("conversation:resumed", handleConversationResumed);
     };
   }, [id]);
 
@@ -99,9 +119,24 @@ export function ConversationShow() {
     }
   }
 
+  async function handleResume() {
+    setResuming(true);
+    try {
+      await conversationsService.resume(id);
+      toast.success("Bot reativado nesta conversa");
+      setConversation((prev) => ({ ...prev, status: "open" }));
+    } catch {
+      toast.error("Erro ao reativar o bot");
+    } finally {
+      setResuming(false);
+    }
+  }
+
   const contactLabel =
     conversation?.contact_name || conversation?.contact_phone;
   const initials = contactLabel?.[0]?.toUpperCase();
+  const isWaiting = conversation?.status === "waiting";
+  const canReply = conversation?.status === "open" || isWaiting;
 
   return (
     <div
@@ -161,29 +196,68 @@ export function ConversationShow() {
             </p>
           </div>
         </div>
-        {conversation?.status === "open" && (
-          <button
-            onClick={handleClose}
-            className="flex items-center h-8 px-3 rounded-lg text-xs font-medium transition-colors"
-            style={{
-              border: "1px solid var(--color-surface-border)",
-              color: "var(--color-text-muted)",
-              background: "transparent",
-              cursor: "pointer",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "#f87171";
-              e.currentTarget.style.color = "#f87171";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "var(--color-surface-border)";
-              e.currentTarget.style.color = "var(--color-text-muted)";
-            }}
-          >
-            <X className="size-3.5 mr-1.5" /> Encerrar
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {isWaiting && (
+            <button
+              onClick={handleResume}
+              disabled={resuming}
+              className="flex items-center h-8 px-3 rounded-lg text-xs font-medium transition-colors"
+              style={{
+                border: "1px solid rgba(245,158,11,0.35)",
+                color: "#f59e0b",
+                background: "transparent",
+                cursor: "pointer",
+                opacity: resuming ? 0.6 : 1,
+              }}
+            >
+              <PlayCircle className="size-3.5 mr-1.5" />
+              {resuming ? "Reativando..." : "Retomar bot"}
+            </button>
+          )}
+          {conversation?.status !== "closed" && (
+            <button
+              onClick={handleClose}
+              className="flex items-center h-8 px-3 rounded-lg text-xs font-medium transition-colors"
+              style={{
+                border: "1px solid var(--color-surface-border)",
+                color: "var(--color-text-muted)",
+                background: "transparent",
+                cursor: "pointer",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = "#f87171";
+                e.currentTarget.style.color = "#f87171";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor =
+                  "var(--color-surface-border)";
+                e.currentTarget.style.color = "var(--color-text-muted)";
+              }}
+            >
+              <X className="size-3.5 mr-1.5" /> Encerrar
+            </button>
+          )}
+        </div>
       </div>
+
+      {isWaiting && (
+        <div
+          className="flex items-center gap-2 px-4 py-2.5 flex-shrink-0"
+          style={{
+            background: "rgba(245,158,11,0.08)",
+            borderBottom: "1px solid rgba(245,158,11,0.2)",
+          }}
+        >
+          <AlertTriangle
+            className="size-3.5 shrink-0"
+            style={{ color: "#f59e0b" }}
+          />
+          <span style={{ fontSize: 12.5, color: "#f59e0b" }}>
+            O bot pausou o atendimento e está aguardando sua resposta. Envie uma
+            mensagem ou clique em "Retomar bot" para o bot continuar sozinho.
+          </span>
+        </div>
+      )}
 
       {/* Mensagens */}
       <div
@@ -226,7 +300,7 @@ export function ConversationShow() {
       </div>
 
       {/* Input */}
-      {conversation?.status === "open" && (
+      {canReply && (
         <div
           className="flex items-center gap-2 px-4 py-3 flex-shrink-0"
           style={{

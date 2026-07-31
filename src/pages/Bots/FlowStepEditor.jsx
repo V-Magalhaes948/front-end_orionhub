@@ -11,6 +11,7 @@ import {
   Info,
   StopCircle,
   Package,
+  UserCog,
 } from "lucide-react";
 import { StepTestPanel } from "./StepTestPanel";
 import { StepTag } from "./StepTag";
@@ -21,6 +22,8 @@ export function FlowStepEditor({
   loading,
   saving,
   hasFlow,
+  includeCatalog,
+  onIncludeCatalogChange,
   testCount,
   onTestCountChange,
   onChangeStepField,
@@ -43,6 +46,57 @@ export function FlowStepEditor({
     fontFamily: "inherit",
     transition: "border-color 0.15s",
   };
+
+  const renderToggle = (checked, onClick, Icon, label) => (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex items-center gap-1.5"
+      style={{
+        border: "none",
+        background: "transparent",
+        cursor: "pointer",
+        padding: 0,
+      }}
+    >
+      <span
+        style={{
+          position: "relative",
+          width: 34,
+          height: 19,
+          borderRadius: 999,
+          background: checked ? "#7C3AED" : "var(--color-surface-border)",
+          transition: "background 0.15s",
+          display: "inline-block",
+        }}
+      >
+        <span
+          style={{
+            position: "absolute",
+            top: 2,
+            left: checked ? 17 : 2,
+            width: 15,
+            height: 15,
+            borderRadius: "50%",
+            background: "#fff",
+            transition: "left 0.15s",
+            boxShadow: "0 1px 2px rgba(0,0,0,0.3)",
+          }}
+        />
+      </span>
+      <span
+        className="flex items-center gap-1"
+        style={{
+          fontSize: 11.5,
+          color: checked ? "#A855F7" : "var(--color-text-ghost)",
+          fontWeight: checked ? 600 : 400,
+        }}
+      >
+        <Icon className="size-3" />
+        {label}
+      </span>
+    </button>
+  );
 
   return (
     <div
@@ -94,6 +148,37 @@ export function FlowStepEditor({
           </button>
         )}
       </div>
+
+      {!loading && (
+        <div
+          className="flex items-center justify-between p-3 rounded-xl"
+          style={{
+            border: "1px solid var(--color-surface-border)",
+            background: "var(--color-surface-raised)",
+          }}
+        >
+          <div className="flex flex-col">
+            <span
+              style={{
+                fontSize: 12.5,
+                fontWeight: 600,
+                color: "var(--color-text-primary)",
+              }}
+            >
+              Incluir catálogo de produtos no fluxo
+            </span>
+            <span style={{ fontSize: 11, color: "var(--color-text-ghost)" }}>
+              Disponibiliza o catálogo para todas as etapas deste fluxo
+            </span>
+          </div>
+          {renderToggle(
+            includeCatalog,
+            () => onIncludeCatalogChange(!includeCatalog),
+            Package,
+            includeCatalog ? "Ativado" : "Desativado",
+          )}
+        </div>
+      )}
 
       {loading ? (
         <div className="flex flex-col gap-2">
@@ -217,125 +302,31 @@ export function FlowStepEditor({
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <button
-                        type="button"
-                        onClick={() =>
+                      {renderToggle(
+                        step.closes_conversation,
+                        () =>
                           onChangeStepField(
                             index,
                             "closes_conversation",
                             !step.closes_conversation,
-                          )
-                        }
-                        className="flex items-center gap-1.5"
-                        style={{
-                          border: "none",
-                          background: "transparent",
-                          cursor: "pointer",
-                          padding: 0,
-                        }}
-                      >
-                        <span
-                          style={{
-                            position: "relative",
-                            width: 34,
-                            height: 19,
-                            borderRadius: 999,
-                            background: step.closes_conversation
-                              ? "#7C3AED"
-                              : "var(--color-surface-border)",
-                            transition: "background 0.15s",
-                            display: "inline-block",
-                          }}
-                        >
-                          <span
-                            style={{
-                              position: "absolute",
-                              top: 2,
-                              left: step.closes_conversation ? 17 : 2,
-                              width: 15,
-                              height: 15,
-                              borderRadius: "50%",
-                              background: "#fff",
-                              transition: "left 0.15s",
-                              boxShadow: "0 1px 2px rgba(0,0,0,0.3)",
-                            }}
-                          />
-                        </span>
-                        <span
-                          className="flex items-center gap-1"
-                          style={{
-                            fontSize: 11.5,
-                            color: step.closes_conversation
-                              ? "#A855F7"
-                              : "var(--color-text-ghost)",
-                            fontWeight: step.closes_conversation ? 600 : 400,
-                          }}
-                        >
-                          <StopCircle className="size-3" />
-                          Encerrar conversa após esta etapa
-                        </span>
-                      </button>
+                          ),
+                        StopCircle,
+                        "Encerrar conversa após esta etapa",
+                      )}
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <button
-                        type="button"
-                        onClick={() =>
+                      {renderToggle(
+                        step.hands_off_to_human,
+                        () =>
                           onChangeStepField(
                             index,
-                            "include_catalog",
-                            !step.include_catalog,
-                          )
-                        }
-                        className="flex items-center gap-1.5"
-                        style={{
-                          border: "none",
-                          background: "transparent",
-                          cursor: "pointer",
-                          padding: 0,
-                        }}
-                      >
-                        <span
-                          style={{
-                            position: "relative",
-                            width: 34,
-                            height: 19,
-                            borderRadius: 999,
-                            background: step.include_catalog
-                              ? "#7C3AED"
-                              : "var(--color-surface-border)",
-                            transition: "background 0.15s",
-                            display: "inline-block",
-                          }}
-                        >
-                          <span
-                            style={{
-                              position: "absolute",
-                              top: 2,
-                              left: step.include_catalog ? 17 : 2,
-                              width: 15,
-                              height: 15,
-                              borderRadius: "50%",
-                              background: "#fff",
-                              transition: "left 0.15s",
-                              boxShadow: "0 1px 2px rgba(0,0,0,0.3)",
-                            }}
-                          />
-                        </span>
-                        <span
-                          className="flex items-center gap-1"
-                          style={{
-                            fontSize: 11.5,
-                            color: step.include_catalog
-                              ? "#A855F7"
-                              : "var(--color-text-ghost)",
-                            fontWeight: step.include_catalog ? 600 : 400,
-                          }}
-                        >
-                          <Package className="size-3" />
-                          Incluir catálogo de produtos nesta etapa
-                        </span>
-                      </button>
+                            "hands_off_to_human",
+                            !step.hands_off_to_human,
+                          ),
+                        UserCog,
+                        "Transferir para atendimento humano após esta etapa",
+                      )}
                     </div>
 
                     <StepTestPanel

@@ -6,11 +6,12 @@ const EMPTY_STEP = () => ({
   content: "",
   completion_criteria: "",
   closes_conversation: false,
-  include_catalog: false,
+  hands_off_to_human: false,
 });
 
 export function useBotFlow() {
   const [flowSteps, setFlowSteps] = useState([]);
+  const [includeCatalog, setIncludeCatalog] = useState(false);
   const [flowLoading, setFlowLoading] = useState(false);
   const [savingFlow, setSavingFlow] = useState(false);
   const [hasFlow, setHasFlow] = useState(false);
@@ -23,6 +24,7 @@ export function useBotFlow() {
       if (data) {
         setHasFlow(true);
         setTestCount(data.test_count ?? 0);
+        setIncludeCatalog(data.include_catalog ?? false);
         setFlowSteps(
           data.steps
             .slice()
@@ -32,17 +34,19 @@ export function useBotFlow() {
               content: s.content,
               completion_criteria: s.completion_criteria ?? "",
               closes_conversation: s.closes_conversation ?? false,
-              include_catalog: s.include_catalog ?? false,
+              hands_off_to_human: s.hands_off_to_human ?? false,
             })),
         );
       } else {
         setHasFlow(false);
         setTestCount(0);
+        setIncludeCatalog(false);
         setFlowSteps([EMPTY_STEP()]);
       }
     } catch {
       toast.error("Erro ao carregar fluxo do bot");
       setHasFlow(false);
+      setIncludeCatalog(false);
       setFlowSteps([EMPTY_STEP()]);
     } finally {
       setFlowLoading(false);
@@ -53,6 +57,7 @@ export function useBotFlow() {
     setFlowSteps([]);
     setHasFlow(false);
     setTestCount(0);
+    setIncludeCatalog(false);
   }
 
   function addFlowStep() {
@@ -101,11 +106,13 @@ export function useBotFlow() {
 
     setSavingFlow(true);
     try {
+      const payload = { steps: cleanSteps, include_catalog: includeCatalog };
+
       if (hasFlow) {
-        await flowsService.update(botId, cleanSteps);
+        await flowsService.update(botId, payload);
         toast.success("Fluxo atualizado!");
       } else {
-        await flowsService.store(botId, cleanSteps);
+        await flowsService.store(botId, payload);
         toast.success("Fluxo criado!");
         setHasFlow(true);
       }
@@ -129,6 +136,7 @@ export function useBotFlow() {
       await flowsService.destroy(botId);
       toast.success("Fluxo removido");
       setHasFlow(false);
+      setIncludeCatalog(false);
       setFlowSteps([EMPTY_STEP()]);
     } catch (err) {
       toast.error(err.response?.data?.message || "Erro ao remover fluxo");
@@ -137,6 +145,8 @@ export function useBotFlow() {
 
   return {
     flowSteps,
+    includeCatalog,
+    setIncludeCatalog,
     flowLoading,
     savingFlow,
     hasFlow,

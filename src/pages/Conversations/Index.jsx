@@ -10,12 +10,18 @@ import {
   Bot,
   ChevronDown,
   Check,
+  PlayCircle,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 const STATUS_CONFIG = {
   open: { label: "Aberta", bg: "rgba(34,197,94,0.08)", color: "#22c55e" },
+  waiting: {
+    label: "Aguardando você",
+    bg: "rgba(245,158,11,0.1)",
+    color: "#f59e0b",
+  },
   closed: {
     label: "Encerrada",
     bg: "var(--color-surface-border)",
@@ -25,6 +31,7 @@ const STATUS_CONFIG = {
 
 const STATUS_TABS = [
   { value: "open", label: "Abertas" },
+  { value: "waiting", label: "Aguardando você" },
   { value: "closed", label: "Encerradas" },
   { value: "", label: "Todas" },
 ];
@@ -196,6 +203,18 @@ export function Conversations() {
       );
     } catch {
       toast.error("Erro ao encerrar conversa");
+    }
+  }
+
+  async function handleResume(id) {
+    try {
+      await conversationsService.resume(id);
+      toast.success("Bot reativado nesta conversa");
+      setConversations((prev) =>
+        prev.map((c) => (c.id === id ? { ...c, status: "open" } : c)),
+      );
+    } catch {
+      toast.error("Erro ao reativar o bot");
     }
   }
 
@@ -381,6 +400,30 @@ export function Conversations() {
                       >
                         {s?.label}
                       </span>
+                      {conv.status === "waiting" && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleResume(conv.id);
+                          }}
+                          className="flex items-center h-7 px-2.5 rounded-md text-xs font-medium transition-colors"
+                          style={{
+                            border: "1px solid rgba(245,158,11,0.35)",
+                            color: "#f59e0b",
+                            background: "transparent",
+                            cursor: "pointer",
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background =
+                              "rgba(245,158,11,0.1)";
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = "transparent";
+                          }}
+                        >
+                          <PlayCircle className="size-3 mr-1" /> Retomar bot
+                        </button>
+                      )}
                       {conv.status === "open" && (
                         <button
                           onClick={(e) => {
