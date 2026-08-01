@@ -70,7 +70,17 @@ export function useBotFlow() {
 
   function updateFlowStepField(index, field, value) {
     setFlowSteps((prev) =>
-      prev.map((s, i) => (i === index ? { ...s, [field]: value } : s)),
+      prev.map((s, i) => {
+        if (i !== index) return s;
+        const updated = { ...s, [field]: value };
+        if (field === "closes_conversation" && value) {
+          updated.hands_off_to_human = false;
+        }
+        if (field === "hands_off_to_human" && value) {
+          updated.closes_conversation = false;
+        }
+        return updated;
+      }),
     );
   }
 

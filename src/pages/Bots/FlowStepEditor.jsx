@@ -309,7 +309,13 @@ export function FlowStepEditor({
                             index,
                             "closes_conversation",
                             !step.closes_conversation,
-                          ),
+                          ) ||
+                          (step.hands_off_to_human &&
+                            onChangeStepField(
+                              index,
+                              "hands_off_to_human",
+                              false,
+                            )),
                         StopCircle,
                         "Encerrar conversa após esta etapa",
                       )}
@@ -323,7 +329,13 @@ export function FlowStepEditor({
                             index,
                             "hands_off_to_human",
                             !step.hands_off_to_human,
-                          ),
+                          ) ||
+                          (step.closes_conversation &&
+                            onChangeStepField(
+                              index,
+                              "closes_conversation",
+                              false,
+                            )),
                         UserCog,
                         "Transferir para atendimento humano após esta etapa",
                       )}
