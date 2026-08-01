@@ -1,5 +1,10 @@
 import { Plus, Star, Trash2, X } from "lucide-react";
-import { sanitizeDecimalInput, blockNonNumericKeys } from "@/lib/utils";
+import {
+  sanitizeDecimalInput,
+  blockNonNumericKeys,
+  displayCurrency,
+  formatCurrencyFromDigits,
+} from "@/lib/utils";
 import { ImageSlot } from "@/components/product/ImageSlot";
 import { UNIT_OPTIONS } from "@/hooks/products/useProductForm";
 
@@ -227,12 +232,14 @@ export function ProductForm({
           <div className="flex flex-col">
             <label style={fieldLabel}>Preço (R$)</label>
             <input
-              type="number"
-              step="0.01"
-              min="0"
-              placeholder="0.00"
-              value={form.price}
-              onChange={(e) => setForm({ ...form, price: e.target.value })}
+              type="text"
+              inputMode="numeric"
+              placeholder="R$ 0,00"
+              value={form.price ? displayCurrency(form.price) : ""}
+              onChange={(e) => {
+                const decimal = formatCurrencyFromDigits(e.target.value);
+                setForm({ ...form, price: decimal });
+              }}
               style={inputStyle}
               {...focusHandlers}
             />
@@ -263,17 +270,17 @@ export function ProductForm({
               <label style={fieldLabel}>Preço por {form.unit_label} (R$)</label>
               <input
                 type="text"
-                inputMode="decimal"
-                placeholder="ex: 9.00"
-                value={form.price_per_unit}
+                inputMode="numeric"
+                placeholder="R$ 0,00"
+                value={
+                  form.price_per_unit
+                    ? displayCurrency(form.price_per_unit)
+                    : ""
+                }
                 onChange={(e) => {
-                  const sanitized = sanitizeDecimalInput(e.target.value);
-                  if (sanitized !== null) {
-                    setForm({ ...form, price_per_unit: sanitized });
-                  }
+                  const decimal = formatCurrencyFromDigits(e.target.value);
+                  setForm({ ...form, price_per_unit: decimal });
                 }}
-                onKeyDown={blockNonNumericKeys}
-                onWheel={(e) => e.target.blur()}
                 style={inputStyle}
                 {...focusHandlers}
               />
