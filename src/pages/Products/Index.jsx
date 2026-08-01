@@ -9,6 +9,7 @@ import {
 import { useProductForm } from "@/hooks/products/useProductForm";
 import { ProductForm } from "./ProductForm";
 import { ProductList } from "./ProductList";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 
 function isTrialExpired(user) {
   if (!user) return false;
@@ -50,8 +51,14 @@ export function Products() {
     togglingId,
     togglingFeaturedId,
     featuredCount,
+    activeCount, // NOVO
+    productLimit, // NOVO
+    pendingDeleteId,
+    deletingProduct,
     fetchProducts,
-    handleDelete,
+    requestDelete,
+    cancelDelete,
+    confirmDelete,
     handleToggleActive,
     handleToggleFeatured,
   } = useProducts();
@@ -227,6 +234,8 @@ export function Products() {
         togglingFeaturedId={togglingFeaturedId}
         featuredCount={featuredCount}
         maxFeatured={MAX_FEATURED_PRODUCTS}
+        activeCount={activeCount} // NOVO
+        productLimit={productLimit} // NOVO
         trialExpired={trialExpired}
         onRetry={fetchProducts}
         onToggleActive={(product) =>
@@ -234,8 +243,19 @@ export function Products() {
         }
         onToggleFeatured={handleToggleFeatured}
         onEdit={openEdit}
-        onDelete={handleDelete}
+        onDelete={requestDelete}
         onAddNew={openCreate}
+      />
+
+      <ConfirmModal
+        open={!!pendingDeleteId}
+        title="Remover produto?"
+        message="Essa ação não pode ser desfeita. O produto será removido do catálogo e de qualquer fluxo que o utilize."
+        confirmLabel="Remover"
+        cancelLabel="Cancelar"
+        loading={deletingProduct}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
       />
     </div>
   );

@@ -16,6 +16,7 @@ export function useBotFlow() {
   const [savingFlow, setSavingFlow] = useState(false);
   const [hasFlow, setHasFlow] = useState(false);
   const [testCount, setTestCount] = useState(0);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   async function loadFlow(botId) {
     setFlowLoading(true);
@@ -72,14 +73,7 @@ export function useBotFlow() {
     setFlowSteps((prev) =>
       prev.map((s, i) => {
         if (i !== index) return s;
-        const updated = { ...s, [field]: value };
-        if (field === "closes_conversation" && value) {
-          updated.hands_off_to_human = false;
-        }
-        if (field === "hands_off_to_human" && value) {
-          updated.closes_conversation = false;
-        }
-        return updated;
+        return { ...s, [field]: value };
       }),
     );
   }
@@ -134,14 +128,16 @@ export function useBotFlow() {
     }
   }
 
-  async function handleDeleteFlow(botId) {
-    if (
-      !window.confirm(
-        "Remover o fluxo deste bot? Essa ação não pode ser desfeita.",
-      )
-    )
-      return;
+  function requestDeleteFlow() {
+    setConfirmingDelete(true);
+  }
 
+  function cancelDeleteFlow() {
+    setConfirmingDelete(false);
+  }
+
+  async function confirmDeleteFlow(botId) {
+    setConfirmingDelete(false);
     try {
       await flowsService.destroy(botId);
       toast.success("Fluxo removido");
@@ -162,6 +158,7 @@ export function useBotFlow() {
     hasFlow,
     testCount,
     setTestCount,
+    confirmingDelete,
     loadFlow,
     resetFlow,
     addFlowStep,
@@ -169,6 +166,8 @@ export function useBotFlow() {
     updateFlowStepField,
     moveFlowStep,
     handleSaveFlow,
-    handleDeleteFlow,
+    requestDeleteFlow,
+    cancelDeleteFlow,
+    confirmDeleteFlow,
   };
 }

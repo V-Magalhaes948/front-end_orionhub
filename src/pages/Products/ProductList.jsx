@@ -8,6 +8,7 @@ import {
   ToggleRight,
   Loader2,
   Plus,
+  Layers,
 } from "lucide-react";
 import { RemoteImage } from "@/components/product/RemoteImage";
 import { EmptyState, ErrorState } from "@/components/ui/empty-state";
@@ -43,6 +44,8 @@ function ProductRow({
   togglingFeaturedId,
   featuredCount,
   maxFeatured,
+  activeCount,
+  productLimit,
   trialExpired,
   onToggleActive,
   onToggleFeatured,
@@ -51,6 +54,10 @@ function ProductRow({
 }) {
   const featuredDisabled =
     !product.active || (featuredCount >= maxFeatured && !product.is_featured);
+
+  const activateDisabled =
+    !product.active && productLimit !== null && activeCount >= productLimit;
+
   return (
     <div
       className="flex items-center gap-4 px-4 py-4"
@@ -175,6 +182,7 @@ function ProductRow({
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
+        {/* Botão de VITRINE (estrela) */}
         <button
           onClick={() => onToggleFeatured(product)}
           disabled={togglingFeaturedId === product.id || featuredDisabled}
@@ -205,25 +213,35 @@ function ProductRow({
             />
           )}
         </button>
+
+        {/* Botão de ATIVO/INATIVO */}
         <button
           onClick={() => onToggleActive(product)}
           disabled={
-            togglingId === product.id || (trialExpired && !product.active)
+            togglingId === product.id ||
+            (trialExpired && !product.active) ||
+            activateDisabled
           }
           title={
             trialExpired && !product.active
               ? "Assine um plano para reativar"
-              : product.active
-                ? "Desativar produto"
-                : "Ativar produto"
+              : activateDisabled
+                ? `Limite de ${productLimit} produtos ativos do seu plano atingido`
+                : product.active
+                  ? "Desativar produto"
+                  : "Ativar produto"
           }
           className="flex items-center justify-center size-8 rounded-lg transition-colors"
           style={{
             border: "none",
             background: "transparent",
             color: product.active ? "#4ADE80" : "var(--color-text-ghost)",
-            cursor: trialExpired && !product.active ? "not-allowed" : "pointer",
-            opacity: trialExpired && !product.active ? 0.5 : 1,
+            cursor:
+              (trialExpired && !product.active) || activateDisabled
+                ? "not-allowed"
+                : "pointer",
+            opacity:
+              (trialExpired && !product.active) || activateDisabled ? 0.5 : 1,
           }}
         >
           {togglingId === product.id ? (
@@ -234,6 +252,7 @@ function ProductRow({
             <ToggleLeft className="size-4" />
           )}
         </button>
+
         <button
           onClick={() => onEdit(product)}
           title="Editar produto"
@@ -288,6 +307,8 @@ export function ProductList({
   togglingFeaturedId,
   featuredCount,
   maxFeatured,
+  activeCount,
+  productLimit,
   trialExpired,
   onRetry,
   onToggleActive,
@@ -309,26 +330,55 @@ export function ProductList({
     transition: "border-color 0.15s",
   };
 
+  const limitReached = productLimit !== null && activeCount >= productLimit;
+
   return (
     <>
-      {!loading && products.length > 0 && (
-        <div className="relative">
-          <Search
-            className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2"
-            style={{ color: "var(--color-text-ghost)" }}
-          />
-          <input
-            placeholder="Buscar por nome e categoria..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={{ ...inputStyle, paddingLeft: 32, maxWidth: 320 }}
-            onFocus={(e) => (e.target.style.borderColor = "#7C3AED")}
-            onBlur={(e) =>
-              (e.target.style.borderColor = "var(--color-surface-border)")
+      <div className="flex items-center justify-between gap-3">
+        {!loading && products.length > 0 && (
+          <div className="relative flex-1" style={{ maxWidth: 320 }}>
+            <Search
+              className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2"
+              style={{ color: "var(--color-text-ghost)" }}
+            />
+            <input
+              placeholder="Buscar por nome e categoria..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              style={{ ...inputStyle, paddingLeft: 32 }}
+              onFocus={(e) => (e.target.style.borderColor = "#7C3AED")}
+              onBlur={(e) =>
+                (e.target.style.borderColor = "var(--color-surface-border)")
+              }
+            />
+          </div>
+        )}
+
+        {!loading && products.length > 0 && productLimit !== null && (
+          <span
+            className="flex items-center gap-1.5 text-xs font-medium rounded-full px-3 py-1 shrink-0"
+            title={
+              limitReached
+                ? "Você atingiu o limite de produtos ativos do seu plano"
+                : undefined
             }
-          />
-        </div>
-      )}
+            style={{
+              color: limitReached ? "#f87171" : "var(--color-text-muted)",
+              background: limitReached
+                ? "rgba(248,113,113,0.08)"
+                : "var(--color-surface-raised)",
+              border: `1px solid ${
+                limitReached
+                  ? "rgba(248,113,113,0.25)"
+                  : "var(--color-surface-border)"
+              }`,
+            }}
+          >
+            <Layers className="size-3" />
+            {activeCount}/{productLimit} produtos ativos
+          </span>
+        )}
+      </div>
 
       <div
         className="flex flex-col flex-1 overflow-hidden"
@@ -405,6 +455,8 @@ export function ProductList({
                   togglingFeaturedId={togglingFeaturedId}
                   featuredCount={featuredCount}
                   maxFeatured={maxFeatured}
+                  activeCount={activeCount}
+                  productLimit={productLimit}
                   trialExpired={trialExpired}
                   onToggleActive={onToggleActive}
                   onToggleFeatured={onToggleFeatured}

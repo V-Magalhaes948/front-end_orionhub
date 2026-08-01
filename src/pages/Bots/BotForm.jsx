@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { X } from "lucide-react";
 import { DropdownSelect } from "@/components/ui/dropdownSelection";
 import { SystemPromptEditor } from "@/components/ui/SystemPromptEditor";
 import { FlowStepEditor } from "./FlowStepEditor";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { usePromptTemplates } from "@/hooks/bots/usePromptTemplates";
 
 const MODE_OPTIONS = [
   { value: "ai", label: "IA (automático)" },
@@ -53,6 +56,33 @@ export function BotForm({
   onSubmit,
   flow,
 }) {
+  const { templates, loading: loadingTemplates } = usePromptTemplates();
+  const [pendingTemplate, setPendingTemplate] = useState(null);
+
+  const templateOptions = templates.map((t) => ({
+    value: t.id,
+    label: t.label,
+  }));
+
+  function handleTemplateSelect(templateId) {
+    const template = templates.find((t) => t.id === templateId);
+    if (!template) return;
+
+    const hasExistingContent = form.system_prompt && form.system_prompt.trim();
+
+    if (hasExistingContent) {
+      setPendingTemplate(template);
+      return;
+    }
+
+    setForm({ ...form, system_prompt: template.content });
+  }
+
+  function confirmTemplateApply() {
+    setForm({ ...form, system_prompt: pendingTemplate.content });
+    setPendingTemplate(null);
+  }
+
   return (
     <div
       className="flex flex-col gap-4 p-5 rounded-xl"
@@ -144,6 +174,26 @@ export function BotForm({
         )}
       </div>
 
+      {!loadingTemplates && templates.length > 0 && (
+        <div className="flex flex-col">
+          <label style={fieldLabel}>
+            Começar com um modelo pronto (opcional)
+          </label>
+          <DropdownSelect
+            value={null}
+            onChange={handleTemplateSelect}
+            options={templateOptions}
+            placeholder="Selecione um nicho para preencher o prompt"
+          />
+          <span
+            className="text-xs mt-1"
+            style={{ color: "var(--color-text-ghost)" }}
+          >
+            Isso preenche o campo abaixo — você pode editar livremente depois
+          </span>
+        </div>
+      )}
+
       <div className="flex flex-col">
         <label style={fieldLabel}>Prompt do sistema</label>
         <SystemPromptEditor
@@ -151,6 +201,7 @@ export function BotForm({
           onChange={(md) => setForm({ ...form, system_prompt: md })}
         />
       </div>
+
       <div className="flex gap-2 justify-end pt-1">
         <button onClick={onCancel} style={actionBtn(false)}>
           {editing ? "Fechar" : "Cancelar"}
@@ -181,9 +232,26 @@ export function BotForm({
           onRemoveStep={flow.removeFlowStep}
           onMoveStep={flow.moveFlowStep}
           onSave={() => flow.handleSaveFlow(editing)}
-          onDelete={() => flow.handleDeleteFlow(editing)}
+          confirmingDelete={flow.confirmingDelete}
+          onRequestDelete={flow.requestDeleteFlow}
+          onCancelDelete={flow.cancelDeleteFlow}
+          onConfirmDelete={() => flow.confirmDeleteFlow(editing)}
         />
       )}
+
+      <ConfirmModal
+        open={!!pendingTemplate}
+        title="Substituir prompt atual?"
+        message={
+          pendingTemplate
+            ? `Isso vai substituir o prompt atual pelo modelo de "${pendingTemplate.label}". O texto que você já escreveu será perdido.`
+            : ""
+        }
+        confirmLabel="Substituir"
+        cancelLabel="Cancelar"
+        onConfirm={confirmTemplateApply}
+        onCancel={() => setPendingTemplate(null)}
+      />
     </div>
   );
 }

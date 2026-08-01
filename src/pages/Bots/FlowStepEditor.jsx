@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { StepTestPanel } from "./StepTestPanel";
 import { StepTag } from "./StepTag";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 
 export function FlowStepEditor({
   botId,
@@ -31,7 +32,10 @@ export function FlowStepEditor({
   onRemoveStep,
   onMoveStep,
   onSave,
-  onDelete,
+  confirmingDelete,
+  onRequestDelete,
+  onCancelDelete,
+  onConfirmDelete,
 }) {
   const textareaStyle = {
     width: "100%",
@@ -127,7 +131,7 @@ export function FlowStepEditor({
         {hasFlow && (
           <button
             type="button"
-            onClick={onDelete}
+            onClick={onRequestDelete}
             className="flex items-center h-7 px-2.5 rounded-md text-xs font-medium transition-colors shrink-0"
             style={{
               border: "1px solid var(--color-surface-border)",
@@ -228,6 +232,7 @@ export function FlowStepEditor({
                       <StepTag
                         isFirst={index === 0}
                         closesConversation={step.closes_conversation}
+                        handsOffToHuman={step.hands_off_to_human}
                       />
                     </div>
 
@@ -309,13 +314,7 @@ export function FlowStepEditor({
                             index,
                             "closes_conversation",
                             !step.closes_conversation,
-                          ) ||
-                          (step.hands_off_to_human &&
-                            onChangeStepField(
-                              index,
-                              "hands_off_to_human",
-                              false,
-                            )),
+                          ),
                         StopCircle,
                         "Encerrar conversa após esta etapa",
                       )}
@@ -329,17 +328,27 @@ export function FlowStepEditor({
                             index,
                             "hands_off_to_human",
                             !step.hands_off_to_human,
-                          ) ||
-                          (step.closes_conversation &&
-                            onChangeStepField(
-                              index,
-                              "closes_conversation",
-                              false,
-                            )),
+                          ),
                         UserCog,
                         "Transferir para atendimento humano após esta etapa",
                       )}
                     </div>
+
+                    {step.closes_conversation && step.hands_off_to_human && (
+                      <p
+                        className="flex items-center gap-1"
+                        style={{
+                          fontSize: 10.5,
+                          color: "var(--color-text-ghost)",
+                          marginTop: -4,
+                        }}
+                      >
+                        <Info className="size-2.5 shrink-0" />
+                        Com os dois ativos, o bot decide dinamicamente:
+                        transfere se a conclusão envolver algo que precisa de
+                        humano, ou encerra caso contrário.
+                      </p>
+                    )}
 
                     <StepTestPanel
                       botId={botId}
@@ -476,6 +485,16 @@ export function FlowStepEditor({
           {saving ? "Salvando..." : hasFlow ? "Atualizar fluxo" : "Criar fluxo"}
         </button>
       </div>
+
+      <ConfirmModal
+        open={confirmingDelete}
+        title="Remover fluxo de atendimento?"
+        message="Essa ação não pode ser desfeita. Todas as etapas configuradas serão perdidas."
+        confirmLabel="Remover"
+        cancelLabel="Cancelar"
+        onConfirm={onConfirmDelete}
+        onCancel={onCancelDelete}
+      />
     </div>
   );
 }
