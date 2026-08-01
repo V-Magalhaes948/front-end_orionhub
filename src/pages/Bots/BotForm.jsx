@@ -172,6 +172,8 @@ export function BotForm({
           loading={flow.flowLoading}
           saving={flow.savingFlow}
           hasFlow={flow.hasFlow}
+          includeCatalog={flow.includeCatalog}
+          onIncludeCatalogChange={flow.setIncludeCatalog}
           testCount={flow.testCount}
           onTestCountChange={flow.setTestCount}
           onChangeStepField={flow.updateFlowStepField}
