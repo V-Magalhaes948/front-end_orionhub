@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useInstances } from "@/hooks/instances/useInstances";
 import { CreateInstanceBar } from "./CreateInstanceBar";
 import { InstanceList } from "./InstanceList";
+import { InstanceSelectionGate } from "@/components/instance/InstanceSelectionGate";
 
 function isTrialExpired(user) {
   if (!user) return false;
@@ -16,6 +17,7 @@ function isTrialExpired(user) {
 export function Instances() {
   const { user } = useAuth();
   const [name, setName] = useState("");
+  const [selectionPending, setSelectionPending] = useState(false);
 
   const {
     instances,
@@ -33,10 +35,25 @@ export function Instances() {
 
   const trialExpired = isTrialExpired(user);
 
+  useEffect(() => {
+    setSelectionPending(user?.instance_selection_pending ?? false);
+  }, [user?.instance_selection_pending]);
+
   async function handleCreate() {
     if (trialExpired) return;
     const ok = await createInstance(name);
     if (ok) setName("");
+  }
+
+  if (selectionPending) {
+    return (
+      <InstanceSelectionGate
+        onResolved={() => {
+          setSelectionPending(false);
+          fetchInstances();
+        }}
+      />
+    );
   }
 
   return (

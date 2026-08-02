@@ -43,7 +43,10 @@ export function AuthProvider({ children }) {
     const s = getSocket();
 
     function handleNotification(payload) {
-      if (payload.type === "product_selection_required") {
+      if (
+        payload.type === "product_selection_required" ||
+        payload.type === "instance_selection_required"
+      ) {
         refreshUser();
       }
     }

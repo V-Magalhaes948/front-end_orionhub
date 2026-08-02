@@ -6,4 +6,7 @@ export const instancesService = {
   delete: (id) => api.delete(`/instances/${id}`),
   qrcode: (id) => api.get(`/instances/${id}/qrcode`),
   status: (id) => api.get(`/instances/${id}/status`),
+  getSelectionStatus: () => api.get("/instances/selection"),
+  confirmSelection: (activeInstanceIds) =>
+    api.post("/instances/selection", { activeInstanceIds }),
 };
