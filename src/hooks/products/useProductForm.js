@@ -15,7 +15,7 @@ const EMPTY_FORM = {
   description: "",
   category: "",
   brand: "",
-  pricing_mode: "unit", // 'unit' | 'measured'
+  pricing_mode: "unit",
   unit_label: "un",
   price: "",
   price_per_unit: "",
@@ -116,14 +116,6 @@ function buildPayload(form) {
   };
 }
 
-/**
- * Concentra todo o ciclo de vida do formulário de produto: abrir pra criar,
- * abrir pra editar, upload de imagem, validação e submit. A tela chama
- * essas funções e só decide o que renderizar com base em showForm/editing.
- *
- * onSaved é chamado depois de criar/editar com sucesso — normalmente
- * a tela usa isso pra re-buscar a lista (fetchProducts do useProducts).
- */
 export function useProductForm({ trialExpired, onSaved }) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [editing, setEditing] = useState(null);
@@ -133,7 +125,7 @@ export function useProductForm({ trialExpired, onSaved }) {
     catalog: null,
     vitrine: null,
   });
-  const [uploadingSlot, setUploadingSlot] = useState(null); // 'catalog' | 'vitrine' | null
+  const [uploadingSlot, setUploadingSlot] = useState(null);
 
   function openCreate() {
     setShowForm(true);
