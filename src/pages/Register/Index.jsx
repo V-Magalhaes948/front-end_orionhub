@@ -37,8 +37,8 @@ export function Register() {
         email: data.email,
         password: data.password,
       });
-      toast.success("Conta criada! Faça login para continuar.");
-      navigate("/login");
+      toast.success("Conta criada! Enviamos um código para o seu e-mail.");
+      navigate(`/verify-email?email=${encodeURIComponent(data.email)}`);
     } catch (error) {
       const responseData = error.response?.data;
       const msg =

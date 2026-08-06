@@ -11,6 +11,12 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+function forceLogoutRedirect() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("refreshToken");
+  window.location.href = "/login";
+}
+
 // Tenta refresh quando recebe 401
 let isRefreshing = false;
 let queue = [];
@@ -21,16 +27,19 @@ function processQueue(error, token = null) {
 }
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response.data?.forceLogout) {
+      forceLogoutRedirect();
+    }
+    return response;
+  },
   async (error) => {
     const original = error.config;
 
-    // Se não é 401 ou já tentou refresh, rejeita
     if (error.response?.status !== 401 || original._retry) {
       return Promise.reject(error);
     }
 
-    // Se já tá refreshing, enfileira a requisição
     if (isRefreshing) {
       return new Promise((resolve, reject) => {
         queue.push({
@@ -65,9 +74,7 @@ api.interceptors.response.use(
       return api(original);
     } catch (err) {
       processQueue(err, null);
-      localStorage.removeItem("token");
-      localStorage.removeItem("refreshToken");
-      window.location.href = "/login";
+      forceLogoutRedirect();
       return Promise.reject(err);
     } finally {
       isRefreshing = false;

@@ -61,6 +61,11 @@ const ForgotPassword = lazy(() =>
     default: m.ForgotPassword,
   })),
 );
+const VerifyEmail = lazy(() =>
+  import("@/pages/VerifyEmail/Index").then((m) => ({
+    default: m.VerifyEmail,
+  })),
+);
 const ResetPassword = lazy(() =>
   import("@/pages/ResetPassword/Index").then((m) => ({
     default: m.ResetPassword,
@@ -77,6 +82,7 @@ export function AppRoutes() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route
             path="/dashboard"

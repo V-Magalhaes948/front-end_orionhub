@@ -29,13 +29,30 @@ export function Login() {
       await login(data.email, data.password);
       navigate("/");
     } catch (error) {
+      const responseData = error.response?.data;
+
+      if (responseData?.code === "EMAIL_NOT_VERIFIED") {
+        toast.info("Confirme seu e-mail para continuar.");
+        navigate(`/verify-email?email=${encodeURIComponent(data.email)}`);
+        return;
+      }
+
       if (error.response?.status === 429) {
         toast.error(
-          error.response?.data?.message ||
+          responseData?.message ||
             "Muitas tentativas de login. Tente novamente em alguns minutos.",
         );
         return;
       }
+
+      if (error.response?.status === 423) {
+        toast.error(
+          responseData?.message ||
+            "Conta temporariamente bloqueada. Tente novamente mais tarde.",
+        );
+        return;
+      }
+
       toast.error("E-mail ou senha inválidos");
     }
   }

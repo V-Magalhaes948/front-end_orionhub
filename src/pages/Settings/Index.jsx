@@ -41,8 +41,6 @@ const passwordSchema = z
     path: ["confirmPassword"],
   });
 
-// Como o backend só guarda dados de billing (nome, preço, limites),
-// as features de marketing de cada plano ficam mapeadas aqui, por nome.
 const PLAN_FEATURES = {
   Essential: {
     features: [
