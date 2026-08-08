@@ -2,6 +2,10 @@ import { useEffect, useMemo, useState, memo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { dashboardService } from "@/services/dashboard";
+import { storefrontService } from "@/services/storeFront";
+import { SetupBanner } from "@/components/dashboard/SetupBanner";
+import { Modal } from "@/components/dashboard/Modal";
+import StoreFrontForm from "@/components/dashboard/StoreFrontForm";
 
 const STATUS = {
   connected: {
@@ -155,24 +159,28 @@ const StatCard = memo(function StatCard({
 });
 
 export function Dashboard() {
-  const { user } = useAuth();
+  const { user, hasEssentialOrAbove } = useAuth();
   const navigate = useNavigate();
   const [instances, setInstances] = useState([]);
   const [conversations, setConversations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState(null);
+  const [storefront, setStorefront] = useState(undefined);
+  const [showStoreModal, setShowStoreModal] = useState(false);
 
   useEffect(() => {
     async function load() {
       try {
-        const [a, b, c] = await Promise.all([
+        const [a, b, c, d] = await Promise.all([
           dashboardService.instances(),
           dashboardService.conversations(),
           dashboardService.stats(),
+          storefrontService.me(),
         ]);
         setInstances(a.data);
         setConversations(b.data);
         setStats(c.data);
+        setStorefront(d.data);
       } finally {
         setLoading(false);
       }
@@ -353,6 +361,9 @@ export function Dashboard() {
             gap: 12,
           }}
         >
+          {storefront === null && hasEssentialOrAbove && (
+            <SetupBanner onClick={() => setShowStoreModal(true)} />
+          )}
           {/* Stat cards */}
           <div
             style={{
@@ -623,6 +634,35 @@ export function Dashboard() {
           </div>
         </div>
       </div>
+      {showStoreModal && (
+        <Modal onClose={() => setShowStoreModal(false)}>
+          <h2
+            style={{
+              fontSize: 16,
+              fontWeight: 700,
+              color: "var(--color-text-primary)",
+              marginBottom: 4,
+            }}
+          >
+            Criar path da loja
+          </h2>
+          <p
+            style={{
+              fontSize: 12,
+              color: "var(--color-text-dim)",
+              marginBottom: 16,
+            }}
+          >
+            Defina o endereço que seus clientes vão usar para acessar sua loja.
+          </p>
+          <StoreFrontForm
+            onSuccess={(data) => {
+              setStorefront(data);
+              setShowStoreModal(false);
+            }}
+          />
+        </Modal>
+      )}
     </div>
   );
 }

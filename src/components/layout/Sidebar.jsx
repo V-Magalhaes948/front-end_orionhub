@@ -19,16 +19,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
 import logo from "../../assets/logo-preenchida.png";
 
-const BASE_NAV = [
-  {
-    section: "Geral",
-    links: [
-      { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { to: "/instances", label: "Instâncias", icon: Smartphone },
-      { to: "/conversations", label: "Conversas", icon: MessageSquare },
-      { to: "/products", label: "Produtos", icon: Boxes },
-    ],
-  },
+const BASE_NAV_LINKS = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/instances", label: "Instâncias", icon: Smartphone },
+  { to: "/conversations", label: "Conversas", icon: MessageSquare },
+  { to: "/products", label: "Produtos", icon: Boxes },
 ];
 
 const BOTS_LINK = { to: "/bots", label: "Bots", icon: Bot };
@@ -49,6 +44,13 @@ function isTrialExpired(user) {
     return new Date(user.plan_expires_at).getTime() < Date.now();
   }
   return false;
+}
+
+function isRestrictedPlan(user) {
+  if (!user) return false;
+  if (user.plan_status === "trialing") return true;
+  const planKey = (user?.plan?.slug || user?.plan?.name || "").toLowerCase();
+  return planKey === "essential";
 }
 
 function NavItem({ to, label, icon: Icon, expanded, active }) {
@@ -117,13 +119,21 @@ export function Sidebar() {
     .toUpperCase();
 
   const hasBotAccess = (user?.plan?.max_messages_per_month ?? 0) > 0;
+  const restricted = isRestrictedPlan(user);
 
-  const maisLinks = hasBotAccess
-    ? [BOTS_LINK, ...MAIS_TAIL_LINKS]
-    : MAIS_TAIL_LINKS;
+  const geralLinks = restricted
+    ? BASE_NAV_LINKS.filter(
+        (l) => l.to !== "/instances" && l.to !== "/conversations",
+      )
+    : BASE_NAV_LINKS;
+
+  const maisLinks =
+    hasBotAccess && !restricted
+      ? [BOTS_LINK, ...MAIS_TAIL_LINKS]
+      : MAIS_TAIL_LINKS;
 
   const sections = [
-    ...BASE_NAV,
+    { section: "Geral", links: geralLinks },
     { section: "Mais", links: maisLinks },
     ...(user?.is_admin
       ? [{ section: "Administração", links: [ADMIN_LINK] }]

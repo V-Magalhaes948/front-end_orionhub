@@ -18,8 +18,6 @@ export function PlanBanner() {
     (user.plan_status === "trialing" && daysLeft !== null && daysLeft <= 0);
   const trialing = user.plan_status === "trialing" && !expired;
 
-  // Plano ativo (pago), esteja com bot ou não: nada a avisar aqui.
-  // Só mostramos aviso durante o trial (contando ou vencido).
   if (!expired && !trialing) return null;
 
   const danger = expired;

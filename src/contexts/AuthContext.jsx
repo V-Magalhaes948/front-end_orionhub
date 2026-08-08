@@ -1,8 +1,17 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useMemo } from "react";
 import api from "@/services/api";
 import { connectSocket, disconnectSocket, getSocket } from "@/lib/socket";
 
 export const AuthContext = createContext({});
+
+function computeTrialExpired(user) {
+  if (!user) return false;
+  if (user.plan_status === "expired") return true;
+  if (user.plan_expires_at) {
+    return new Date(user.plan_expires_at).getTime() < Date.now();
+  }
+  return false;
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -76,8 +85,31 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
+  const trialExpired = useMemo(() => computeTrialExpired(user), [user]);
+
+  const hasEssentialOrAbove = useMemo(() => {
+    if (!user?.plan) return false;
+    return user.plan_status === "active";
+  }, [user]);
+
+  const hasBotAccess = useMemo(
+    () => (user?.plan?.max_messages_per_month ?? 0) > 0,
+    [user],
+  );
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, refreshUser }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        logout,
+        refreshUser,
+        trialExpired,
+        hasEssentialOrAbove,
+        hasBotAccess,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
