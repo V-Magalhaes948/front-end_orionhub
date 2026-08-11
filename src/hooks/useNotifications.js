@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { getSocket } from "@/lib/socket";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -14,15 +15,13 @@ export function useNotifications() {
 
     function handleNotification(notification) {
       console.log("[useNotifications] recebido:", notification);
+
       setNotifications((prev) => [notification, ...prev].slice(0, 20));
-      setUnread((prev) => {
-        console.log(
-          "[useNotifications] unread antes:",
-          prev,
-          "-> depois:",
-          prev + 1,
-        );
-        return prev + 1;
+      setUnread((prev) => prev + 1);
+
+      toast(notification.title ?? "Nova notificação", {
+        description: notification.message ?? undefined,
+        duration: 6000,
       });
     }
 
