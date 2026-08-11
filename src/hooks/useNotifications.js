@@ -13,8 +13,17 @@ export function useNotifications() {
     const socket = getSocket();
 
     function handleNotification(notification) {
+      console.log("[useNotifications] recebido:", notification);
       setNotifications((prev) => [notification, ...prev].slice(0, 20));
-      setUnread((prev) => prev + 1);
+      setUnread((prev) => {
+        console.log(
+          "[useNotifications] unread antes:",
+          prev,
+          "-> depois:",
+          prev + 1,
+        );
+        return prev + 1;
+      });
     }
 
     socket.on("notification", handleNotification);

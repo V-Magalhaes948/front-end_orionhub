@@ -24,6 +24,8 @@ import {
   Mail,
   BadgeCheck,
   MessageCircle,
+  Package,
+  Boxes,
 } from "lucide-react";
 
 const profileSchema = z.object({
@@ -40,6 +42,17 @@ const passwordSchema = z
     message: "As senhas não coincidem",
     path: ["confirmPassword"],
   });
+
+const PACKAGE_PRICING = {
+  Essential: {
+    Core: { quantity: 10, price: 29.9 },
+    Flow: { quantity: 20, price: 49.9 },
+  },
+  Presence: {
+    Core: { quantity: 10, price: 39.9 },
+    Flow: { quantity: 20, price: 59.9 },
+  },
+};
 
 const PLAN_FEATURES = {
   Essential: {
@@ -362,12 +375,62 @@ export function Settings() {
               </div>
             )}
 
+            {hasPlan && PACKAGE_PRICING[planName] && (
+              <div className="flex flex-col gap-3 rounded-xl border border-border bg-gradient-to-b from-muted/30 to-transparent p-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10">
+                    <Package className="size-3.5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold">Pacotes adicionais</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      Amplie o limite de produtos do plano {planName}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  {Object.entries(PACKAGE_PRICING[planName]).map(
+                    ([pkgName, pkg]) => (
+                      <div
+                        key={pkgName}
+                        className="relative flex flex-col gap-2 rounded-lg border border-border bg-card p-3.5 transition-colors hover:border-primary/30"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="flex items-center gap-1.5 text-xs font-bold">
+                            {pkgName === "Flow" ? (
+                              <Boxes className="size-3.5 text-primary" />
+                            ) : (
+                              <Package className="size-3.5 text-primary" />
+                            )}
+                            {pkgName}
+                          </span>
+                          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                            +{pkg.quantity} produtos
+                          </span>
+                        </div>
+                        <p className="text-lg font-bold">
+                          {formatPrice(pkg.price)}
+                          <span className="text-[11px] font-normal text-muted-foreground">
+                            /mês
+                          </span>
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          Soma ao limite atual do seu plano
+                        </p>
+                      </div>
+                    ),
+                  )}
+                </div>
+              </div>
+            )}
+
             <div className="flex items-center gap-2.5 rounded-xl border border-primary/20 bg-primary/5 p-3.5">
               <MessageCircle className="size-4 text-primary shrink-0" />
               <p className="text-xs text-muted-foreground">
-                Quer fazer upgrade de plano? Entre em contato com a gente pelo
-                WhatsApp ou e-mail para combinarmos o pagamento e ativarmos seu
-                novo plano.
+                Quer fazer upgrade de plano ou adicionar um pacote extra? Entre
+                em contato com a gente pelo WhatsApp ou e-mail para combinarmos
+                o pagamento e ativarmos a mudança.
               </p>
             </div>
           </div>
