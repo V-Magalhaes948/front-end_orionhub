@@ -30,9 +30,16 @@ export function useNotifications() {
   }, []);
 
   useEffect(() => {
+    console.log("[useNotifications] effect rodou, user?.id =", user?.id);
     if (!user?.id) return;
 
     const socket = getSocket();
+    console.log(
+      "[useNotifications] listener registrado, socket.id =",
+      socket.id,
+      "connected =",
+      socket.connected,
+    );
 
     function handleNotification(notification) {
       setNotifications((prev) => {
