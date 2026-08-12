@@ -1,5 +1,4 @@
 import { useEffect, useState, useCallback } from "react";
-import { toast } from "sonner";
 import { getSocket } from "@/lib/socket";
 import { useAuth } from "@/contexts/AuthContext";
 import { notificationsService } from "@/services/notificationsService";
@@ -30,16 +29,9 @@ export function useNotifications() {
   }, []);
 
   useEffect(() => {
-    console.log("[useNotifications] effect rodou, user?.id =", user?.id);
     if (!user?.id) return;
 
     const socket = getSocket();
-    console.log(
-      "[useNotifications] listener registrado, socket.id =",
-      socket.id,
-      "connected =",
-      socket.connected,
-    );
 
     function handleNotification(notification) {
       setNotifications((prev) => {
@@ -49,11 +41,6 @@ export function useNotifications() {
         return [notification, ...prev].slice(0, 20);
       });
       setUnread((prev) => prev + 1);
-
-      toast(notification.title ?? "Nova notificação", {
-        description: notification.message ?? undefined,
-        duration: 6000,
-      });
     }
 
     socket.on("notification", handleNotification);
