@@ -18,16 +18,33 @@ export function useBotForm({ onSaved, onEnterEdit, onExitEdit }) {
     }
   }, [form.system_prompt]);
 
-  function handleEdit(bot) {
+  async function handleEdit(bot) {
     setEditing(bot.id);
-    setForm({
-      name: bot.name,
-      system_prompt: bot.system_prompt,
-      instance_id: bot.instance_id,
-      mode: bot.mode,
-    });
     setShowForm(true);
     onEnterEdit?.(bot.id);
+
+    if (bot.system_prompt !== undefined) {
+      setForm({
+        name: bot.name,
+        system_prompt: bot.system_prompt,
+        instance_id: bot.instance_id,
+        mode: bot.mode,
+      });
+      return;
+    }
+
+    try {
+      const { data } = await botsService.get(bot.id);
+      setForm({
+        name: data.name,
+        system_prompt: data.system_prompt,
+        instance_id: data.instance_id,
+        mode: data.mode,
+      });
+    } catch (err) {
+      toast.error("Erro ao carregar dados do bot");
+      handleCancel();
+    }
   }
 
   function handleCancel() {
