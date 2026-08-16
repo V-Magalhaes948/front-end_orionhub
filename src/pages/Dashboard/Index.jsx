@@ -162,41 +162,62 @@ export function Dashboard() {
   const { user, hasEssentialOrAbove } = useAuth();
   const navigate = useNavigate();
   const [instances, setInstances] = useState([]);
+  const [products, setProducts] = useState([]);
   const [conversations, setConversations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState(null);
   const [storefront, setStorefront] = useState(undefined);
   const [showStoreModal, setShowStoreModal] = useState(false);
 
+  const canUseInstances = (user?.plan?.max_instances ?? 0) > 0;
+
   useEffect(() => {
     async function load() {
       try {
-        const [a, b, c, d] = await Promise.all([
-          dashboardService.instances(),
-          dashboardService.conversations(),
+        const requests = [
           dashboardService.stats(),
-          storefrontService.me(),
-        ]);
-        setInstances(a.data);
-        setConversations(b.data);
-        setStats(c.data);
-        setStorefront(d.data);
+          dashboardService.products(),
+        ];
+
+        if (canUseInstances) {
+          requests.push(
+            dashboardService.instances(),
+            dashboardService.conversations(),
+          );
+        }
+
+        if (hasEssentialOrAbove) {
+          requests.push(storefrontService.me());
+        }
+
+        const results = await Promise.all(requests);
+        let i = 0;
+        setStats(results[i++].data);
+        setProducts(results[i++].data);
+        if (canUseInstances) {
+          setInstances(results[i++].data);
+          setConversations(results[i++].data);
+        }
+        if (hasEssentialOrAbove) {
+          setStorefront(results[i++].data);
+        }
       } finally {
         setLoading(false);
       }
     }
     load();
-  }, []);
+  }, [canUseInstances, hasEssentialOrAbove]);
 
   const connected = instances.filter((i) => i.status === "connected").length;
   const disconnected = instances.filter((i) => i.status === "disconnected");
   const limit = stats?.plan?.max_messages_per_month ?? 0;
   const used = user?.messages_this_month ?? 0;
   const pct = limit > 0 ? Math.round((used / limit) * 100) : 0;
+  const hasInstances = canUseInstances;
 
-  const STAT_CARDS = useMemo(
-    () => [
-      {
+  const STAT_CARDS = useMemo(() => {
+    const cards = [
+      hasInstances && {
         label: "Instâncias ativas",
         value: loading ? "—" : connected,
         sub:
@@ -209,7 +230,7 @@ export function Dashboard() {
         accent: "#22c55e",
         accentBg: "rgba(34,197,94,0.08)",
       },
-      {
+      hasInstances && {
         label: "Conversas abertas",
         value: loading ? "—" : conversations.length,
         sub: "Em andamento",
@@ -218,7 +239,7 @@ export function Dashboard() {
         accent: "#a78bfa",
         accentBg: "rgba(167,139,250,0.1)",
       },
-      {
+      hasInstances && {
         label: "Mensagens este mês",
         value: loading ? "—" : used.toLocaleString("pt-BR"),
         iconPath:
@@ -241,18 +262,20 @@ export function Dashboard() {
         accent: "#fbbf24",
         accentBg: "rgba(251,191,36,0.08)",
       },
-    ],
-    [
-      loading,
-      connected,
-      disconnected.length,
-      conversations.length,
-      used,
-      pct,
-      limit,
-      user?.plan?.name,
-    ],
-  );
+    ];
+
+    return cards.filter(Boolean);
+  }, [
+    hasInstances,
+    loading,
+    connected,
+    disconnected.length,
+    conversations.length,
+    used,
+    pct,
+    limit,
+    user?.plan?.name,
+  ]);
 
   const panelStyle = {
     borderRadius: 12,
@@ -331,24 +354,34 @@ export function Dashboard() {
               })}
             </p>
           </div>
+
           <div style={{ position: "relative", zIndex: 1 }}>
-            <button
-              className="btn btn-primary"
-              onClick={() => navigate("/instances")}
-            >
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                aria-hidden="true"
+            {hasInstances ? (
+              <button
+                className="btn btn-primary"
+                onClick={() => navigate("/instances")}
               >
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              Nova instância
-            </button>
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Nova instância
+              </button>
+            ) : (
+              <button
+                className="btn btn-secondary"
+                onClick={() => navigate("/settings")}
+              >
+                Fazer upgrade
+              </button>
+            )}
           </div>
         </div>
 
@@ -368,7 +401,7 @@ export function Dashboard() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(4, 1fr)",
+              gridTemplateColumns: `repeat(${STAT_CARDS.length}, 1fr)`,
               gap: 12,
             }}
           >
@@ -378,27 +411,164 @@ export function Dashboard() {
           </div>
 
           {/* Panels */}
-          <div
-            style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}
-          >
-            {/* Conversas */}
-            <div className="glass-panel" style={panelStyle}>
-              <div style={panelHeaderStyle}>
-                <span
-                  style={{
-                    fontSize: 13,
-                    fontWeight: 600,
-                    color: "var(--color-text-secondary)",
-                  }}
-                >
-                  Conversas recentes
-                </span>
-                {conversations.length > 5 && (
+          {hasInstances && (
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr",
+                gap: 12,
+              }}
+            >
+              {/* Conversas */}
+              <div className="glass-panel" style={panelStyle}>
+                <div style={panelHeaderStyle}>
+                  <span
+                    style={{
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: "var(--color-text-secondary)",
+                    }}
+                  >
+                    Conversas recentes
+                  </span>
+                  {conversations.length > 5 && (
+                    <button
+                      onClick={() => navigate("/conversations")}
+                      style={linkBtnStyle}
+                    >
+                      Ver todas
+                      <svg
+                        width="11"
+                        height="11"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                      >
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+                {conversations.length === 0 ? (
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 8,
+                      padding: 40,
+                      color: "var(--color-surface-border-deep)",
+                    }}
+                  >
+                    <svg
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      aria-hidden="true"
+                    >
+                      <path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                    <p
+                      style={{ fontSize: 12, color: "var(--color-text-ghost)" }}
+                    >
+                      Nenhuma conversa aberta.
+                    </p>
+                  </div>
+                ) : (
+                  conversations.slice(0, 5).map((conv, i) => {
+                    const label = conv.contact_name || conv.contact_phone;
+                    return (
+                      <div
+                        key={conv.id}
+                        className="glass-row"
+                        onClick={() => navigate(`/conversations/${conv.id}`)}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 12,
+                          padding: "12px 18px",
+                          borderBottom:
+                            i < 4
+                              ? "1px solid var(--color-glass-border)"
+                              : "none",
+                          cursor: "pointer",
+                          transition: "background 0.12s",
+                          position: "relative",
+                          zIndex: 1,
+                          background: "transparent",
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: 32,
+                            height: 32,
+                            borderRadius: 8,
+                            background: "rgba(124,58,237,0.1)",
+                            border: "1px solid rgba(124,58,237,0.2)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            fontSize: 12,
+                            fontWeight: 700,
+                            color: "#a78bfa",
+                            flexShrink: 0,
+                          }}
+                        >
+                          {label?.[0]?.toUpperCase()}
+                        </div>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <p
+                            style={{
+                              fontSize: 12.5,
+                              fontWeight: 500,
+                              color: "var(--color-text-secondary)",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {label}
+                          </p>
+                          <p
+                            style={{
+                              fontSize: 11,
+                              color: "var(--color-text-ghost)",
+                              marginTop: 1,
+                            }}
+                          >
+                            {conv.contact_phone}
+                          </p>
+                        </div>
+                        <span className="badge badge-success">aberta</span>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Instâncias */}
+              <div className="glass-panel" style={panelStyle}>
+                <div style={panelHeaderStyle}>
+                  <span
+                    style={{
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: "var(--color-text-secondary)",
+                    }}
+                  >
+                    Status das instâncias
+                  </span>
                   <button
-                    onClick={() => navigate("/conversations")}
+                    onClick={() => navigate("/instances")}
                     style={linkBtnStyle}
                   >
-                    Ver todas
+                    Gerenciar
                     <svg
                       width="11"
                       height="11"
@@ -411,226 +581,247 @@ export function Dashboard() {
                       <path d="M5 12h14M12 5l7 7-7 7" />
                     </svg>
                   </button>
+                </div>
+                {instances.length === 0 ? (
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 8,
+                      padding: 40,
+                    }}
+                  >
+                    <svg
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      style={{ color: "var(--color-surface-border-deep)" }}
+                      aria-hidden="true"
+                    >
+                      <path d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    <p
+                      style={{ fontSize: 12, color: "var(--color-text-ghost)" }}
+                    >
+                      Nenhuma instância criada.
+                    </p>
+                  </div>
+                ) : (
+                  instances.map((inst, i) => {
+                    const s = STATUS[inst.status] ?? STATUS.pending;
+                    return (
+                      <div
+                        key={inst.id}
+                        className="glass-row"
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 12,
+                          padding: "12px 18px",
+                          borderBottom:
+                            i < instances.length - 1
+                              ? "1px solid var(--color-glass-border)"
+                              : "none",
+                          position: "relative",
+                          zIndex: 1,
+                          background: "transparent",
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: 7,
+                            height: 7,
+                            borderRadius: "50%",
+                            background: s.color,
+                            boxShadow: `0 0 0 3px ${s.ring}`,
+                            flexShrink: 0,
+                            animation:
+                              inst.status === "connected"
+                                ? "pulse-green 2.5s ease-in-out infinite"
+                                : "none",
+                          }}
+                        />
+                        <span
+                          style={{
+                            flex: 1,
+                            fontSize: 12.5,
+                            color: "var(--color-text-muted)",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {inst.name}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 500,
+                            color: s.color,
+                            flexShrink: 0,
+                          }}
+                        >
+                          {s.label}
+                        </span>
+                      </div>
+                    );
+                  })
                 )}
               </div>
-              {conversations.length === 0 ? (
+            </div>
+          )}
+
+          <div className="glass-panel" style={panelStyle}>
+            <div style={panelHeaderStyle}>
+              <span
+                style={{
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: "var(--color-text-secondary)",
+                }}
+              >
+                Produtos recentes
+              </span>
+              <button
+                onClick={() => navigate("/products")}
+                style={linkBtnStyle}
+              >
+                Ver todos
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+            {products.length === 0 ? (
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                  padding: 40,
+                }}
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  style={{ color: "var(--color-surface-border-deep)" }}
+                  aria-hidden="true"
+                >
+                  <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+                <p style={{ fontSize: 12, color: "var(--color-text-ghost)" }}>
+                  Nenhum produto cadastrado.
+                </p>
+              </div>
+            ) : (
+              products.map((prod, i) => (
                 <div
+                  key={prod.id}
+                  className="glass-row"
+                  onClick={() => navigate(`/products/${prod.id}`)}
                   style={{
                     display: "flex",
-                    flexDirection: "column",
                     alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                    padding: 40,
-                    color: "var(--color-surface-border-deep)",
+                    gap: 12,
+                    padding: "12px 18px",
+                    borderBottom:
+                      i < products.length - 1
+                        ? "1px solid var(--color-glass-border)"
+                        : "none",
+                    cursor: "pointer",
+                    transition: "background 0.12s",
+                    position: "relative",
+                    zIndex: 1,
+                    background: "transparent",
                   }}
                 >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    aria-hidden="true"
+                  <div
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 8,
+                      overflow: "hidden",
+                      background: "rgba(124,58,237,0.1)",
+                      border: "1px solid rgba(124,58,237,0.2)",
+                      flexShrink: 0,
+                    }}
                   >
-                    <path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                  </svg>
-                  <p style={{ fontSize: 12, color: "var(--color-text-ghost)" }}>
-                    Nenhuma conversa aberta.
-                  </p>
-                </div>
-              ) : (
-                conversations.slice(0, 5).map((conv, i) => {
-                  const label = conv.contact_name || conv.contact_phone;
-                  return (
-                    <div
-                      key={conv.id}
-                      className="glass-row"
-                      onClick={() => navigate(`/conversations/${conv.id}`)}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 12,
-                        padding: "12px 18px",
-                        borderBottom:
-                          i < 4
-                            ? "1px solid var(--color-glass-border)"
-                            : "none",
-                        cursor: "pointer",
-                        transition: "background 0.12s",
-                        position: "relative",
-                        zIndex: 1,
-                        background: "transparent",
-                      }}
-                    >
+                    {prod.image_url ? (
+                      <img
+                        src={prod.image_url}
+                        alt={prod.name}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                        }}
+                      />
+                    ) : (
                       <div
                         style={{
-                          width: 32,
-                          height: 32,
-                          borderRadius: 8,
-                          background: "rgba(124,58,237,0.1)",
-                          border: "1px solid rgba(124,58,237,0.2)",
+                          width: "100%",
+                          height: "100%",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                           fontSize: 12,
                           fontWeight: 700,
                           color: "#a78bfa",
-                          flexShrink: 0,
                         }}
                       >
-                        {label?.[0]?.toUpperCase()}
+                        {prod.name?.[0]?.toUpperCase()}
                       </div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <p
-                          style={{
-                            fontSize: 12.5,
-                            fontWeight: 500,
-                            color: "var(--color-text-secondary)",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {label}
-                        </p>
-                        <p
-                          style={{
-                            fontSize: 11,
-                            color: "var(--color-text-ghost)",
-                            marginTop: 1,
-                          }}
-                        >
-                          {conv.contact_phone}
-                        </p>
-                      </div>
-                      <span className="badge badge-success">aberta</span>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Instâncias */}
-            <div className="glass-panel" style={panelStyle}>
-              <div style={panelHeaderStyle}>
-                <span
-                  style={{
-                    fontSize: 13,
-                    fontWeight: 600,
-                    color: "var(--color-text-secondary)",
-                  }}
-                >
-                  Status das instâncias
-                </span>
-                <button
-                  onClick={() => navigate("/instances")}
-                  style={linkBtnStyle}
-                >
-                  Gerenciar
-                  <svg
-                    width="11"
-                    height="11"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 12h14M12 5l7 7-7 7" />
-                  </svg>
-                </button>
-              </div>
-              {instances.length === 0 ? (
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                    padding: 40,
-                  }}
-                >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    style={{ color: "var(--color-surface-border-deep)" }}
-                    aria-hidden="true"
-                  >
-                    <path d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                  </svg>
-                  <p style={{ fontSize: 12, color: "var(--color-text-ghost)" }}>
-                    Nenhuma instância criada.
-                  </p>
-                </div>
-              ) : (
-                instances.map((inst, i) => {
-                  const s = STATUS[inst.status] ?? STATUS.pending;
-                  return (
-                    <div
-                      key={inst.id}
-                      className="glass-row"
+                    )}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p
                       style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 12,
-                        padding: "12px 18px",
-                        borderBottom:
-                          i < instances.length - 1
-                            ? "1px solid var(--color-glass-border)"
-                            : "none",
-                        position: "relative",
-                        zIndex: 1,
-                        background: "transparent",
+                        fontSize: 12.5,
+                        fontWeight: 500,
+                        color: "var(--color-text-secondary)",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
                       }}
                     >
-                      <span
-                        style={{
-                          width: 7,
-                          height: 7,
-                          borderRadius: "50%",
-                          background: s.color,
-                          boxShadow: `0 0 0 3px ${s.ring}`,
-                          flexShrink: 0,
-                          animation:
-                            inst.status === "connected"
-                              ? "pulse-green 2.5s ease-in-out infinite"
-                              : "none",
-                        }}
-                      />
-                      <span
-                        style={{
-                          flex: 1,
-                          fontSize: 12.5,
-                          color: "var(--color-text-muted)",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {inst.name}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: 11,
-                          fontWeight: 500,
-                          color: s.color,
-                          flexShrink: 0,
-                        }}
-                      >
-                        {s.label}
-                      </span>
-                    </div>
-                  );
-                })
-              )}
-            </div>
+                      {prod.name}
+                    </p>
+                  </div>
+                  <span
+                    style={{
+                      fontSize: 11.5,
+                      fontWeight: 600,
+                      color: "var(--color-text-primary)",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {Number(prod.price).toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    })}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>

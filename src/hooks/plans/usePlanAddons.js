@@ -13,7 +13,14 @@ export function usePlanAddons(planId) {
     setLoading(true);
     api
       .get(`/plans/${planId}/addons`)
-      .then(({ data }) => setAddons(data))
+      .then(({ data }) =>
+        setAddons(
+          data.map((pa) => ({
+            ...pa,
+            addon_id: pa.addon_id ?? pa.addon?.id ?? null,
+          })),
+        ),
+      )
       .catch(() => setAddons([]))
       .finally(() => setLoading(false));
   }, [planId]);

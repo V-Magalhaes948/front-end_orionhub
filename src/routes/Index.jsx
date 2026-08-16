@@ -119,7 +119,7 @@ export function AppRoutes() {
           <Route
             path="/instances"
             element={
-              <PrivateRoute>
+              <PrivateRoute requirePlan>
                 <Instances />
               </PrivateRoute>
             }
@@ -127,7 +127,7 @@ export function AppRoutes() {
           <Route
             path="/bots"
             element={
-              <PrivateRoute>
+              <PrivateRoute requirePlan>
                 <Bots />
               </PrivateRoute>
             }
@@ -143,7 +143,7 @@ export function AppRoutes() {
           <Route
             path="/conversations"
             element={
-              <PrivateRoute>
+              <PrivateRoute requirePlan>
                 <Conversations />
               </PrivateRoute>
             }
@@ -151,7 +151,7 @@ export function AppRoutes() {
           <Route
             path="/conversations/:id"
             element={
-              <PrivateRoute>
+              <PrivateRoute requirePlan>
                 <ConversationShow />
               </PrivateRoute>
             }

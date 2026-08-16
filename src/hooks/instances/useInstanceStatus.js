@@ -6,9 +6,10 @@ import { instancesService } from "@/services/instances";
 export function useInstanceStatus() {
   const { user } = useAuth();
   const [disconnectedInstances, setDisconnectedInstances] = useState([]);
+  const canUseInstances = (user?.plan?.max_instances ?? 0) > 0;
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user?.id || !canUseInstances) return;
 
     async function hydrate() {
       try {
@@ -26,10 +27,10 @@ export function useInstanceStatus() {
     }
 
     hydrate();
-  }, [user?.id]);
+  }, [user?.id, canUseInstances]);
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user?.id || !canUseInstances) return;
 
     const socket = getSocket();
 
@@ -57,7 +58,7 @@ export function useInstanceStatus() {
 
     socket.on("notification", handleNotification);
     return () => socket.off("notification", handleNotification);
-  }, [user?.id]);
+  }, [user?.id, canUseInstances]);
 
   return { disconnectedInstances };
 }
