@@ -765,9 +765,9 @@ export function Dashboard() {
                       flexShrink: 0,
                     }}
                   >
-                    {prod.image_url ? (
+                    {prod.image_vitrine_url ? (
                       <img
-                        src={prod.image_url}
+                        src={prod.image_vitrine_url}
                         alt={prod.name}
                         style={{
                           width: "100%",
@@ -814,10 +814,15 @@ export function Dashboard() {
                       flexShrink: 0,
                     }}
                   >
-                    {Number(prod.price).toLocaleString("pt-BR", {
-                      style: "currency",
-                      currency: "BRL",
-                    })}
+                    {prod.pricing_mode === "measured"
+                      ? `${Number(prod.price_per_unit).toLocaleString("pt-BR", {
+                          style: "currency",
+                          currency: "BRL",
+                        })}/${prod.unit_label}`
+                      : Number(prod.price).toLocaleString("pt-BR", {
+                          style: "currency",
+                          currency: "BRL",
+                        })}
                   </span>
                 </div>
               ))
