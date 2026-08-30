@@ -150,6 +150,8 @@ export function Header() {
         borderLeft: "none",
         borderRight: "none",
         borderBottom: "1px solid var(--color-glass-border)",
+        borderTopLeftRadius: 15,
+        borderTopRightRadius: 15,
         position: "sticky",
         top: 0,
         zIndex: 30,

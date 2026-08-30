@@ -1,4 +1,6 @@
 import { PanelEmptyState } from "@/components/ui/panelEmptyState";
+import { avatarColor } from "@/lib/avatarColors";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 const panelStyle = {
   borderRadius: 12,
@@ -22,16 +24,19 @@ const linkBtnStyle = {
   display: "flex",
   alignItems: "center",
   gap: 4,
-  fontSize: 11,
-  color: "#7C3AED",
-  background: "none",
+  fontSize: 11.5,
+  fontWeight: 600,
+  color: "var(--color-brand)",
+  background: "var(--color-brand-tint)",
   border: "none",
+  borderRadius: 8,
+  padding: "6px 10px",
   cursor: "pointer",
-  fontWeight: 500,
 };
 
 export function RecentConversationsPanel({
   conversations,
+  loading,
   onOpenConversation,
   onViewAll,
 }) {
@@ -65,7 +70,36 @@ export function RecentConversationsPanel({
         )}
       </div>
 
-      {conversations.length === 0 ? (
+      {loading ? (
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          {[...Array(3)].map((_, i) => (
+            <div
+              key={i}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                padding: "12px 18px",
+                borderBottom:
+                  i < 2 ? "1px solid var(--color-glass-border)" : "none",
+              }}
+            >
+              <Skeleton width={32} height={32} radius={8} />
+              <div
+                style={{
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 6,
+                }}
+              >
+                <Skeleton width="60%" height={11} />
+                <Skeleton width="35%" height={9} />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : conversations.length === 0 ? (
         <PanelEmptyState
           iconPath="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
           message="Nenhuma conversa aberta."
@@ -73,6 +107,7 @@ export function RecentConversationsPanel({
       ) : (
         conversations.slice(0, 5).map((conv, i) => {
           const label = conv.contact_name || conv.contact_phone;
+          const { bg, color } = avatarColor(label);
           return (
             <div
               key={conv.id}
@@ -97,14 +132,14 @@ export function RecentConversationsPanel({
                   width: 32,
                   height: 32,
                   borderRadius: 8,
-                  background: "rgba(124,58,237,0.1)",
-                  border: "1px solid rgba(124,58,237,0.2)",
+                  background: bg,
+                  border: `1px solid ${color}33`,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: 12,
                   fontWeight: 700,
-                  color: "#a78bfa",
+                  color,
                   flexShrink: 0,
                 }}
               >
@@ -133,7 +168,20 @@ export function RecentConversationsPanel({
                   {conv.contact_phone}
                 </p>
               </div>
-              <span className="badge badge-success">aberta</span>
+              <span
+                className="badge badge-success"
+                style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+              >
+                <span
+                  style={{
+                    width: 5,
+                    height: 5,
+                    borderRadius: "50%",
+                    background: "currentColor",
+                  }}
+                />
+                aberta
+              </span>
             </div>
           );
         })

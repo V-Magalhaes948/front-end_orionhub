@@ -13,11 +13,15 @@ import {
   ShieldCheck,
   AlertTriangle,
   Undo2,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
-import logo from "../../assets/logo-preenchida.png";
+// import logo from "../../assets/logo_branco_transparente.png";
+
+const SIDEBAR_STORAGE_KEY = "orionhub_sidebar_expanded";
 
 const BASE_NAV_LINKS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -53,25 +57,28 @@ function isRestrictedPlan(user) {
   return planKey === "essential";
 }
 
+function getInitialExpanded() {
+  try {
+    return localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
 function NavItem({ to, label, icon: Icon, expanded, active }) {
   return (
     <Link
       to={to}
       title={!expanded ? label : undefined}
-      className={cn(
-        "relative flex items-center rounded-lg text-sm transition-all duration-150 outline-none",
-        expanded ? "gap-3 px-3 py-2" : "w-9 h-9 justify-center mx-auto",
-      )}
+      className="relative flex items-center gap-3 px-3 py-2 rounded-[8px] text-sm transition-colors duration-150 outline-none w-full"
       style={{
-        background: active ? "rgba(124,58,237,0.08)" : "transparent",
-        color: active ? "#A78BFA" : "var(--color-text-dim)",
-        borderLeft:
-          active && expanded ? "2px solid #7C3AED" : "2px solid transparent",
+        background: active ? "var(--color-brand)" : "transparent",
+        color: active ? "#ffffff" : "var(--color-text-dim)",
         textDecoration: "none",
       }}
       onMouseEnter={(e) => {
         if (!active) {
-          e.currentTarget.style.background = "rgba(124,58,237,0.04)";
+          e.currentTarget.style.background = "rgba(110,59,255,0.04)";
           e.currentTarget.style.color = "var(--color-text-muted)";
         }
       }}
@@ -83,19 +90,20 @@ function NavItem({ to, label, icon: Icon, expanded, active }) {
       }}
     >
       <Icon className="shrink-0" size={15} />
-      {expanded && (
-        <span
-          style={{
-            fontWeight: 500,
-            fontSize: 13,
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
-        >
-          {label}
-        </span>
-      )}
+      <span
+        style={{
+          fontWeight: 500,
+          fontSize: 13,
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          opacity: expanded ? 1 : 0,
+          maxWidth: expanded ? 160 : 0,
+          transition: "opacity 0.15s ease, max-width 0.2s ease",
+        }}
+      >
+        {label}
+      </span>
     </Link>
   );
 }
@@ -104,7 +112,19 @@ export function Sidebar() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(getInitialExpanded);
+
+  function toggleExpanded() {
+    setExpanded((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+      } catch {
+        // localStorage indisponível (modo privado, etc.) — segue sem persistir
+      }
+      return next;
+    });
+  }
 
   async function handleLogout() {
     await logout();
@@ -146,63 +166,97 @@ export function Sidebar() {
 
   return (
     <aside
-      onMouseEnter={() => setExpanded(true)}
-      onMouseLeave={() => setExpanded(false)}
       className={cn(
-        "relative flex h-screen flex-col py-5 shrink-0 transition-all duration-300 ease-in-out z-50 overflow-hidden",
-        expanded ? "w-52 px-3" : "w-[52px] px-2",
+        "relative flex flex-col py-5 shrink-0 transition-all duration-300 ease-in-out z-50 box-border",
+        expanded ? "w-56 px-3" : "w-16 px-3",
       )}
       style={{
         background: "var(--color-surface-raised)",
-        borderRight: "1px solid var(--color-surface-border)",
+        border: "1px solid var(--color-surface-border)",
+        borderRadius: 16,
+        margin: 16,
+        marginRight: 0,
+        height: "calc(100vh - 32px)",
+        boxShadow: "0 10px 30px -10px rgba(0,0,0,0.5)",
+        boxSizing: "border-box",
       }}
     >
-      {/* Logo */}
+      {/* Header: logo + toggle */}
       <div
         className={cn(
           "mb-6 flex items-center shrink-0",
-          expanded ? "gap-2.5 px-1" : "justify-center",
+          expanded ? "justify-between px-1" : "justify-center",
         )}
       >
-        <div
-          className="flex shrink-0 items-center justify-center rounded-lg"
+        {expanded && (
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              style={{
+                fontSize: 17,
+                fontWeight: 700,
+                color: "var(--color-text-primary)",
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              Orion<span style={{ color: "var(--color-brand)" }}>Hub</span>
+              <span
+                style={{ color: "var(--color-text-ghost)", fontWeight: 500 }}
+              >
+                .Space
+              </span>
+            </span>
+          </div>
+        )}
+
+        <button
+          onClick={toggleExpanded}
+          aria-label={expanded ? "Recolher menu" : "Expandir menu"}
+          aria-expanded={expanded}
+          title={!expanded ? "Expandir menu" : undefined}
           style={{
-            width: 35,
-            height: 35,
-            background: "linear-gradient(135deg, #4f46e5, #7c3aed)",
+            width: 28,
+            height: 28,
+            borderRadius: 8,
+            border: "1px solid var(--color-surface-border)",
+            background: "var(--color-surface-base)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
             flexShrink: 0,
+            color: "var(--color-text-dim)",
+            transition: "color 0.15s, border-color 0.15s",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.color = "var(--color-brand)";
+            e.currentTarget.style.borderColor = "var(--color-brand)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.color = "var(--color-text-dim)";
+            e.currentTarget.style.borderColor = "var(--color-surface-border)";
           }}
         >
-          <img
-            src={logo}
-            alt="OrionHub"
-            style={{
-              width: 24,
-              height: 24,
-              objectFit: "contain",
-              filter: "brightness(10)",
-            }}
-          />
-        </div>
-        {expanded && (
-          <span
-            style={{
-              whiteSpace: "nowrap",
-              fontSize: 14,
-              fontWeight: 700,
-              color: "var(--color-text-primary)",
-              letterSpacing: "-0.3px",
-            }}
-          >
-            OrionHub<span style={{ color: "#A855F7" }}>.Space</span>
-          </span>
-        )}
+          {expanded ? (
+            <PanelLeftClose size={14} />
+          ) : (
+            <PanelLeftOpen size={14} />
+          )}
+        </button>
       </div>
 
       {/* Nav */}
-      <div className="flex flex-col gap-5 flex-1 overflow-hidden">
-        {sections.map(({ section, links }) => (
-          <div key={section}>
+      <div className="flex flex-col gap-5 overflow-hidden">
+        {sections.map(({ section, links }, i) => (
+          <div
+            key={section}
+            style={{
+              borderTop:
+                i > 0 ? "1px solid var(--color-surface-border)" : "none",
+              paddingTop: i > 0 ? 20 : 0,
+            }}
+          >
             {expanded && (
               <p
                 style={{
@@ -234,7 +288,7 @@ export function Sidebar() {
       </div>
 
       {/* Bottom */}
-      <div className="flex flex-col gap-2 shrink-0">
+      <div className="flex flex-col gap-2 shrink-0 mt-auto">
         {/* Card de plano/upgrade — dinâmico, referencia o plano real */}
         {expanded && showUpgradeCard && (
           <div
@@ -244,10 +298,10 @@ export function Sidebar() {
               marginBottom: 4,
               border: trialExpired
                 ? "1px solid rgba(248,113,113,0.25)"
-                : "1px solid rgba(124,58,237,0.18)",
+                : "1px solid rgba(110,59,255,0.18)",
               background: trialExpired
                 ? "rgba(248,113,113,0.06)"
-                : "rgba(124,58,237,0.06)",
+                : "rgba(110,59,255,0.06)",
             }}
           >
             <div
@@ -259,9 +313,12 @@ export function Sidebar() {
               }}
             >
               {trialExpired ? (
-                <AlertTriangle size={12} style={{ color: "#f87171" }} />
+                <AlertTriangle
+                  size={12}
+                  style={{ color: "var(--color-danger)" }}
+                />
               ) : (
-                <Zap size={12} style={{ color: "#A78BFA" }} />
+                <Zap size={12} style={{ color: "var(--color-accent-lilac)" }} />
               )}
               <p
                 style={{
@@ -274,7 +331,10 @@ export function Sidebar() {
                   "Seu teste expirou"
                 ) : (
                   <>
-                    Plano <span style={{ color: "#A855F7" }}>{planName}</span>
+                    Plano{" "}
+                    <span style={{ color: "var(--color-brand)" }}>
+                      {planName}
+                    </span>
                   </>
                 )}
               </p>
@@ -303,8 +363,8 @@ export function Sidebar() {
                 border: "none",
                 cursor: "pointer",
                 background: trialExpired
-                  ? "linear-gradient(135deg, #ef4444, #f87171)"
-                  : "linear-gradient(135deg, #4f46e5, #7c3aed)",
+                  ? "var(--color-danger)"
+                  : "var(--color-brand)",
                 transition: "opacity 0.15s",
               }}
               onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
@@ -320,7 +380,7 @@ export function Sidebar() {
           onClick={handleLogout}
           title={!expanded ? "Sair" : undefined}
           className={cn(
-            "group flex items-center rounded-lg p-2 transition-colors",
+            "group flex items-center rounded-[8px] p-2 transition-colors",
             expanded ? "gap-2.5" : "justify-center",
           )}
           style={{
@@ -341,14 +401,14 @@ export function Sidebar() {
               width: 26,
               height: 26,
               borderRadius: 7,
-              background: "rgba(124,58,237,0.15)",
-              border: "1px solid rgba(124,58,237,0.2)",
+              background: "var(--color-brand-tint)",
+              border: "1px solid rgba(110,59,255,0.2)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: 10,
               fontWeight: 700,
-              color: "#a78bfa",
+              color: "var(--color-accent-lilac)",
               flexShrink: 0,
             }}
           >

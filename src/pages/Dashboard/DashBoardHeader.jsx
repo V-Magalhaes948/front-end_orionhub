@@ -1,4 +1,9 @@
-export function DashboardHeader({ userName, onNewInstance }) {
+export function DashboardHeader({
+  userName,
+  hasInstances,
+  onNewInstance,
+  onUpgrade,
+}) {
   return (
     <div
       style={{
@@ -11,7 +16,7 @@ export function DashboardHeader({ userName, onNewInstance }) {
         flexShrink: 0,
       }}
     >
-      <div style={{ position: "relative", zIndex: 1 }}>
+      <div>
         <h1
           style={{
             fontSize: 18,
@@ -37,7 +42,8 @@ export function DashboardHeader({ userName, onNewInstance }) {
           })}
         </p>
       </div>
-      <div style={{ position: "relative", zIndex: 1 }}>
+
+      {hasInstances ? (
         <button className="btn btn-primary" onClick={onNewInstance}>
           <svg
             width="13"
@@ -52,7 +58,11 @@ export function DashboardHeader({ userName, onNewInstance }) {
           </svg>
           Nova instância
         </button>
-      </div>
+      ) : (
+        <button className="btn btn-secondary" onClick={onUpgrade}>
+          Fazer upgrade
+        </button>
+      )}
     </div>
   );
 }

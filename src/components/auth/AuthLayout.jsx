@@ -1,12 +1,11 @@
-import logoImg from "@/assets/logo.png";
+import logoImg from "@/assets/ohub_logo_v2.png";
 import "../../index.css";
 
 function AuthLogo({ size = "lg" }) {
   return (
     <div className="auth-logo-wrap">
       <span className="orion-glow" />
-      <span className="orion-ring" />
-      <span className="orion-ring" />
+      <span className="orion-ring-static" />
       <span className="orion-ring" />
       <img
         src={logoImg}

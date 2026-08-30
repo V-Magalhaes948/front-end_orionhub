@@ -68,10 +68,16 @@ export function Login() {
         pageSubtitle="Acesse sua conta para"
         pageSubtitleHighlight="continuar"
       >
-        <form onSubmit={handleSubmit(onSubmit)} className="auth-form">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="auth-form"
+          noValidate
+        >
           <AuthInput
             label="E-mail"
             type="email"
+            autoComplete="email"
+            autoFocus
             placeholder="seu@email.com"
             icon={<MailIcon />}
             error={errors.email?.message}
@@ -81,6 +87,7 @@ export function Login() {
           <AuthInput
             label="Senha"
             type="password"
+            autoComplete="current-password"
             placeholder="••••••••"
             icon={<LockIcon />}
             error={errors.password?.message}

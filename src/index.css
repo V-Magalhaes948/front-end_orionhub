@@ -1,22 +1,52 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 /* ═══════════════════════════════════════════════════════════════════════
-   DESIGN TOKENS — Liquid Glass system
+   DESIGN TOKENS — migrado de "Liquid Glass" (blur roxo/preto) para a
+   linguagem da landing nova: superfícies sólidas, marca única (#6e3bff),
+   cantos quase retos, acentos em mono. O blur não desaparece 100% — ele
+   ainda cumpre função em overlays (modal/dropdown/tooltip/toast), mas
+   deixa de ser o material padrão dos cards e painéis do sistema.
    ═══════════════════════════════════════════════════════════════════════ */
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --radius: 12px;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius: 16px;
 
-  /* ── OrionHub accent (extracted from logo) ── */
+  --color-canvas: #ececf1;
+
+  /* ── Marca única (extraída da landing) — substitui o degradê indigo→violet→purple ── */
+  --color-brand: #6e3bff;
+  --color-brand-hover: #5c2ee0;
+  --color-brand-ink: #ffffff;
+  --color-brand-tint: rgba(110, 59, 255, 0.1);
+
+  --color-success: #22c55e;
+  --color-success-bg: rgba(34, 197, 94, 0.08);
+  --color-success-ring: rgba(34, 197, 94, 0.12);
+
+  --color-danger: #f87171;
+  --color-danger-bg: rgba(248, 113, 113, 0.08);
+  --color-danger-ring: rgba(248, 113, 113, 0.12);
+
+  --color-warning: #fbbf24;
+  --color-warning-bg: rgba(251, 191, 36, 0.08);
+  --color-warning-ring: rgba(251, 191, 36, 0.12);
+
+  --color-accent-violet: #a78bfa;
   --color-accent-indigo: #6366f1;
-  --color-accent-violet: #7c3aed;
-  --color-accent-purple: #a855f7;
+
+  /* Aliases mantidos por compatibilidade com componentes que já referenciam
+     --color-accent-*; todos agora convergem pra família da marca em vez de
+     um arco-íris indigo/violet/purple/lilac. */
+  --color-accent-indigo: #6e3bff;
+  --color-accent-violet: #6e3bff;
+  --color-accent-purple: #8f66ff;
   --color-accent-lilac: #a78bfa;
   --color-accent-cyan: #22d3ee;
   --color-accent-orange: #fb923c;
 
-  /* ── OrionHub semantic ── */
+  /* ── Semântico — mantido, só reancorado na paleta neutra da landing ── */
   --color-success: #22c55e;
   --color-success-ring: rgba(34, 197, 94, 0.12);
   --color-warning: #fbbf24;
@@ -26,59 +56,61 @@
   --color-info: #22d3ee;
   --color-info-ring: rgba(34, 211, 238, 0.12);
 
-  /* ── Tailwind tokens mapped for OrionHub (light — kept for completeness) ── */
-  --color-background: #f6f8fc;
-  --color-foreground: #0f172a;
+  /* ── Tokens Tailwind (light — mantido por completude, uso secundário) ── */
+  --color-background: #ffffff;
+  --color-foreground: #171717;
   --color-card: #ffffff;
-  --color-card-foreground: #0f172a;
-  --color-primary: #7c3aed;
+  --color-card-foreground: #171717;
+  --color-primary: #6e3bff;
   --color-primary-foreground: #ffffff;
-  --color-secondary: #e2e8f0;
-  --color-secondary-foreground: #1e293b;
-  --color-muted: #e2e8f0;
-  --color-muted-foreground: #475569;
-  --color-border: #e2e8f0;
-  --color-input: #e2e8f0;
-  --color-ring: #7c3aed;
+  --color-secondary: #f4f4f4;
+  --color-secondary-foreground: #212121;
+  --color-muted: #f4f4f4;
+  --color-muted-foreground: rgba(10, 10, 10, 0.64);
+  --color-border: rgba(0, 0, 0, 0.1);
+  --color-input: rgba(0, 0, 0, 0.08);
+  --color-ring: #6e3bff;
   --color-destructive: #dc2626;
   --color-destructive-foreground: #ffffff;
 
-  --color-surface-base: #f6f8fc;
-  --color-surface-raised: #ffffff;
-  --color-surface-border: #e2e8f0;
-  --color-surface-border-deep: #cbd5e1;
+  --color-surface-base: #ffffff;
+  --color-surface-raised: #f4f4f4;
+  --color-surface-border: rgba(0, 0, 0, 0.1);
+  --color-surface-border-deep: rgba(0, 0, 0, 0.2);
 
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #1e293b;
-  --color-text-muted: #475569;
-  --color-text-dim: #64748b;
-  --color-text-ghost: #94a3b8;
+  --color-text-primary: #171717;
+  --color-text-secondary: rgba(10, 10, 10, 0.85);
+  --color-text-muted: rgba(10, 10, 10, 0.64);
+  --color-text-dim: rgba(10, 10, 10, 0.4);
+  --color-text-ghost: rgba(10, 10, 10, 0.28);
 
-  --color-glass-bg: rgba(255, 255, 255, 0.32);
-  --color-glass-bg-strong: rgba(255, 255, 255, 0.45);
-  --color-glass-bg-soft: rgba(255, 255, 255, 0.22);
-  --color-glass-border: rgba(15, 23, 42, 0.07);
-  --color-glass-highlight: rgba(255, 255, 255, 0.55);
-  --color-glass-shadow: rgba(15, 23, 42, 0.1);
-  --color-glass-overlay: rgba(241, 245, 249, 0.5);
-  --glass-blur: 28px;
-  --glass-blur-strong: 34px;
-  --glass-blur-soft: 20px;
+  /* Mantidos por compatibilidade — hoje resolvem pra superfície sólida,
+     não pra vidro translúcido. Ver .dark abaixo pro tema principal. */
+  --color-glass-bg: #ffffff;
+  --color-glass-bg-strong: #ffffff;
+  --color-glass-bg-soft: rgba(0, 0, 0, 0.02);
+  --color-glass-border: rgba(0, 0, 0, 0.1);
+  --color-glass-highlight: rgba(255, 255, 255, 0.6);
+  --color-glass-shadow: rgba(0, 0, 0, 0.08);
+  --color-glass-overlay: rgba(244, 244, 244, 0.6);
+  --glass-blur: 0px;
+  --glass-blur-strong: 8px;
+  --glass-blur-soft: 0px;
 
-  --color-star: #7c3aed;
-  --color-star-strong: #a855f7;
-  --color-icon-default: rgba(15, 23, 42, 0.45);
-  --color-icon-hover: #0f172a;
-  --color-icon-ghost: rgba(15, 23, 42, 0.25);
-  --color-emphasis: #7c3aed;
+  --color-star: #6e3bff;
+  --color-star-strong: #8f66ff;
+  --color-icon-default: rgba(10, 10, 10, 0.45);
+  --color-icon-hover: #171717;
+  --color-icon-ghost: rgba(10, 10, 10, 0.25);
+  --color-emphasis: #6e3bff;
 
-  --color-backdrop-glow-1: rgba(124, 58, 237, 0.06);
-  --color-backdrop-glow-2: rgba(99, 102, 241, 0.05);
-  --color-backdrop-glow-3: rgba(80, 60, 160, 0.04);
-  --backdrop-noise-opacity: 0.012;
-  --constellation-opacity: 0.5;
+  --color-backdrop-glow-1: rgba(110, 59, 255, 0.04);
+  --color-backdrop-glow-2: rgba(110, 59, 255, 0.03);
+  --color-backdrop-glow-3: rgba(80, 60, 160, 0.02);
+  --backdrop-noise-opacity: 0;
+  --constellation-opacity: 0.3;
 
-  /* ── Spacing scale — brief: 32px between cards, 28px internal padding ── */
+  /* ── Espaçamento — inalterado ── */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -88,13 +120,16 @@
   --space-7: 28px;
   --space-8: 32px;
 
-  /* ── Radius scale — brief: cards 24px, sidebar 28px ── */
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-xl: 28px;
+  /* ── Raio — cantos quase retos na landing (btn-primary usa 8px, não pill).
+     Mantemos a escala do sistema, só descendo os valores pra ficar mais
+     "quadrado" e menos "pílula/bolha de vidro". ── */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
 
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.16, 0.8, 0.24, 1);
+  --ease-spring: cubic-bezier(0.2, 1.2, 0.3, 1);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -104,6 +139,17 @@
   * {
     border-color: var(--color-border);
     box-sizing: border-box;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
   }
 
   html,
@@ -139,74 +185,79 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent-violet);
+    outline: 2px solid var(--color-brand);
     outline-offset: 2px;
     border-radius: 4px;
   }
 
-  /* ── Dark mode — deep cinematic surface, this is the primary experience ── */
+  /* ── Dark mode — essa é a experiência principal do sistema, agora
+     usando a escala "ink" da landing (#171717 / #212121) em vez do
+     preto quase absoluto (#07070a) da versão Liquid Glass. Superfícies
+     sólidas, sem gradiente radial ambiente, sem grão. ── */
   .dark {
-    /* Layered radial gradients + a hair of grain give the background depth
-       without ever becoming a "pattern" — it should almost disappear. */
-    --color-background: #07070a;
-    --color-foreground: #ffffff;
-    --color-card: rgba(255, 255, 255, 0.045);
-    --color-card-foreground: #ffffff;
-    --color-primary: #7c3aed;
+    --color-background: #171717;
+    --color-foreground: #f7f7fa;
+    --color-card: #212121;
+    --color-card-foreground: #f7f7fa;
+    --color-primary: #6e3bff;
     --color-primary-foreground: #ffffff;
-    --color-secondary: rgba(255, 255, 255, 0.06);
-    --color-secondary-foreground: rgba(255, 255, 255, 0.65);
-    --color-muted: rgba(255, 255, 255, 0.06);
-    --color-muted-foreground: rgba(255, 255, 255, 0.65);
-    --color-border: rgba(255, 255, 255, 0.08);
+    --color-secondary: #1c1c1c;
+    --color-secondary-foreground: rgba(247, 247, 250, 0.85);
+    --color-muted: #1c1c1c;
+    --color-muted-foreground: rgba(247, 247, 250, 0.64);
+    --color-border: rgba(255, 255, 255, 0.1);
     --color-input: rgba(255, 255, 255, 0.06);
-    --color-ring: #7c3aed;
+    --color-ring: #6e3bff;
     --color-destructive: #f87171;
     --color-destructive-foreground: #ffffff;
 
-    --color-surface-base: #07070a;
-    --color-surface-raised: #121016;
-    --color-surface-border: rgba(255, 255, 255, 0.08);
-    --color-surface-border-deep: rgba(255, 255, 255, 0.14);
+    --color-surface-base: #171717;
+    --color-surface-raised: #212121;
+    --color-canvas: #0a0a0d;
+    --color-surface-border: rgba(255, 255, 255, 0.1);
+    --color-surface-border-deep: rgba(255, 255, 255, 0.22);
 
-    --color-text-primary: #ffffff;
-    --color-text-secondary: rgba(255, 255, 255, 0.85);
-    --color-text-muted: rgba(255, 255, 255, 0.65);
-    --color-text-dim: rgba(255, 255, 255, 0.5);
-    --color-text-ghost: rgba(255, 255, 255, 0.32);
+    --color-text-primary: #f7f7fa;
+    --color-text-secondary: rgba(247, 247, 250, 0.85);
+    --color-text-muted: rgba(247, 247, 250, 0.64);
+    --color-text-dim: rgba(247, 247, 250, 0.4);
+    --color-text-ghost: rgba(247, 247, 250, 0.28);
 
-    /* ── Liquid Glass tokens, values pulled straight from the brief ── */
-    --color-glass-bg: rgba(255, 255, 255, 0.045);
-    --color-glass-bg-strong: rgba(255, 255, 255, 0.07);
+    /* ── Superfície — material sólido, sem transparência de vidro.
+       O blur nesses tokens fica reservado só pra overlays flutuantes
+       (ver .modal-overlay, .dropdown-menu, .tooltip, .toast). ── */
+    --color-glass-bg: #212121;
+    --color-glass-bg-strong: #262626;
     --color-glass-bg-soft: rgba(255, 255, 255, 0.03);
-    --color-glass-border: rgba(255, 255, 255, 0.08);
+    --color-glass-border: rgba(255, 255, 255, 0.1);
     --color-glass-highlight: rgba(255, 255, 255, 0.04);
-    --color-glass-shadow: rgba(0, 0, 0, 0.45);
-    --color-glass-overlay: rgba(5, 5, 8, 0.6);
-    --glass-blur: 28px;
-    --glass-blur-strong: 34px;
-    --glass-blur-soft: 18px;
+    --color-glass-shadow: rgba(0, 0, 0, 0.5);
+    --color-glass-overlay: rgba(17, 17, 17, 0.7);
+    --glass-blur: 0px;
+    --glass-blur-strong: 16px;
+    --glass-blur-soft: 8px;
 
-    --color-star: #a78bfa;
-    --color-star-strong: #c4b5fd;
+    --color-star: #8f66ff;
+    --color-star-strong: #a78bfa;
     --color-icon-default: rgba(255, 255, 255, 0.55);
     --color-icon-hover: #ffffff;
     --color-icon-ghost: rgba(255, 255, 255, 0.3);
-    --color-emphasis: #a78bfa;
+    --color-emphasis: #8f66ff;
 
-    --color-backdrop-glow-1: rgba(124, 58, 237, 0.16);
-    --color-backdrop-glow-2: rgba(99, 102, 241, 0.12);
-    --color-backdrop-glow-3: rgba(80, 60, 160, 0.1);
-    --backdrop-noise-opacity: 0.025;
-    --constellation-opacity: 0.8;
+    --color-backdrop-glow-1: rgba(110, 59, 255, 0.07);
+    --color-backdrop-glow-2: rgba(110, 59, 255, 0.05);
+    --color-backdrop-glow-3: rgba(80, 60, 160, 0.04);
+    --backdrop-noise-opacity: 0;
+    --constellation-opacity: 0.4;
   }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   CINEMATIC BACKGROUND
-   The background exists only to create depth — it should almost
-   disappear. No visible constellations / iconography here, just soft
-   gradient light, blur and a whisper of grain.
+   FUNDO
+   Igual à landing: sem grão, sem constelação, sem glow ambiente pesado.
+   Fica só um resquício muito sutil de luz nos cantos — o suficiente pra
+   dar profundidade sem parecer "efeito". Se quiser ficar 100% chapado
+   como a landing, dá pra zerar os três glows abaixo.
    ═══════════════════════════════════════════════════════════════════════ */
 @layer utilities {
   .app-backdrop {
@@ -238,32 +289,32 @@
     filter: blur(60px);
   }
 
+  /* grão removido — igual .grain{display:none} da landing */
   .app-backdrop::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: var(--backdrop-noise-opacity);
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 90px 90px;
+    content: none;
   }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   GLASS SYSTEM — every floating component uses these values verbatim
+   SUPERFÍCIES — antigo "GLASS SYSTEM". Os nomes de classe ficam (pra não
+   quebrar componente nenhum), mas o material virou sólido: sem
+   backdrop-filter no card padrão, só borda fina + sombra funda, exatamente
+   como .liquid-glass na landing (que hoje é só var(--surface) + borda).
+   Blur real só sobrevive nos overlays de verdade (modal/dropdown/tooltip/
+   toast), onde ele ainda cumpre um papel — separar camada flutuante do
+   conteúdo por trás.
    ═══════════════════════════════════════════════════════════════════════ */
 @layer utilities {
   .gradient-text {
-    background: linear-gradient(135deg, #6366f1, #a78bfa, #ec4899);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    /* a landing aposentou o texto em degradê a favor da cor de marca sólida */
+    background: none;
+    -webkit-text-fill-color: unset;
+    color: var(--color-brand);
   }
 
   .glow-violet {
-    filter: drop-shadow(0 0 10px rgba(124, 58, 237, 0.35))
-      drop-shadow(0 0 24px rgba(168, 85, 247, 0.18));
+    /* glow decorativo reduzido — a landing tirou quase todo drop-shadow ambiente */
+    filter: none;
   }
 
   .panel-flat {
@@ -271,22 +322,21 @@
     border: 1px solid var(--color-glass-border);
   }
 
-  /* ── Liquid Glass base — panels, sidebar, modals, dropdowns, toasts ── */
+  /* ── Superfície padrão — sólida, sem blur ── */
   .glass-panel {
-    @apply backdrop-blur-[28px] backdrop-saturate-[180%];
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--color-glass-bg);
+    border: 1px solid var(--color-glass-border);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.04),
-      0 20px 80px rgba(0, 0, 0, 0.45);
+      inset 0 1px 0 rgba(255, 255, 255, 0.03),
+      0 20px 60px rgba(0, 0, 0, 0.4);
   }
   .glass-panel-strong {
-    @apply backdrop-blur-[34px] backdrop-saturate-[190%];
-    background: rgba(255, 255, 255, 0.07);
+    background: var(--color-glass-bg-strong);
+    border: 1px solid var(--color-glass-border);
   }
   .glass-panel-soft {
-    @apply backdrop-blur-[18px] backdrop-saturate-[150%];
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--color-glass-bg-soft);
+    border: 1px solid var(--color-glass-border);
   }
 
   .glass-row {
@@ -295,6 +345,13 @@
 
   .glass-row:hover {
     background: rgba(255, 255, 255, 0.035);
+  }
+
+  .glass-row:focus-visible,
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
   }
 
   .orb {
@@ -307,7 +364,10 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   ANIMATIONS
+   ANIMAÇÕES
+   A landing manteve só o movimento funcional (draw de gráfico, fade,
+   slide, reveal) e cortou o decorativo (pulse de glow, shimmer de sheen
+   em cima de vidro). Seguimos a mesma regra aqui.
    ═══════════════════════════════════════════════════════════════════════ */
 @keyframes pulse-green {
   0%,
@@ -316,6 +376,15 @@
   }
   50% {
     box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.22);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
   }
 }
 
@@ -386,7 +455,6 @@
   }
 }
 
-/* Page transitions: fade + blur, per brief */
 @keyframes page-in {
   from {
     opacity: 0;
@@ -422,7 +490,9 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   BOTÕES — rounded, soft, glass. Hover: lift + more blur + soft glow, 120ms.
+   BOTÕES — igual à landing: cantos quase retos (8px, não pill), cor de
+   marca sólida (sem degradê), hover só escurece + sobe 1px. Sem
+   drop-shadow colorido pesado.
    ═══════════════════════════════════════════════════════════════════════ */
 .btn {
   display: inline-flex;
@@ -440,11 +510,10 @@
   user-select: none;
   white-space: nowrap;
   transition:
-    transform 0.12s var(--ease-out),
-    background-color 0.12s var(--ease-out),
-    border-color 0.12s var(--ease-out),
-    box-shadow 0.12s var(--ease-out),
-    backdrop-filter 0.12s var(--ease-out),
+    transform 0.2s var(--ease-spring),
+    background-color 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out),
     opacity 0.12s var(--ease-out);
 }
 
@@ -460,30 +529,24 @@
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
-  color: #fff;
-  box-shadow: 0 4px 18px rgba(124, 58, 237, 0.32);
+  background: var(--color-brand);
+  color: var(--color-brand-ink);
+  box-shadow: none;
 }
 .btn-primary:hover {
+  background: var(--color-brand-hover);
   transform: translateY(-1px);
-  box-shadow: 0 8px 26px rgba(124, 58, 237, 0.44);
-  filter: brightness(1.05);
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.045);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-color: rgba(255, 255, 255, 0.08);
+  background: transparent;
+  border-color: var(--color-surface-border-deep);
   color: var(--color-text-primary);
 }
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.075);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--color-brand);
+  color: var(--color-brand);
   transform: translateY(-1px);
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3);
 }
 
 .btn-ghost {
@@ -496,13 +559,13 @@
 }
 
 .btn-danger {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
+  background: var(--color-danger);
   color: #fff;
-  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.25);
+  box-shadow: none;
 }
 .btn-danger:hover {
+  background: #ef4444;
   transform: translateY(-1px);
-  filter: brightness(1.05);
 }
 
 .btn-sm {
@@ -511,7 +574,8 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   INPUTS & SELECTS
+   INPUTS & SELECTS — superfície sólida (surface-2), foco com anel na cor
+   de marca. Sem blur.
    ═══════════════════════════════════════════════════════════════════════ */
 .field-label {
   display: block;
@@ -526,10 +590,8 @@
 .field-select,
 .field-textarea {
   width: 100%;
-  background: rgba(255, 255, 255, 0.045);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--color-glass-border);
   border-radius: var(--radius-sm);
   padding: 10px 13px;
   font-family: "Inter", system-ui, sans-serif;
@@ -550,15 +612,15 @@
 .field-input:hover,
 .field-select:hover,
 .field-textarea:hover {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--color-surface-border-deep);
 }
 
 .field-input:focus,
 .field-select:focus,
 .field-textarea:focus {
-  border-color: var(--color-accent-violet);
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
-  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px var(--color-brand-tint);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .field-input:disabled,
@@ -584,16 +646,20 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   BADGES
+   BADGES — fonte mono, igual aos status-pill/badge da landing (.status-pill,
+   .mockup-row-head .badge), pra dar aquele acento "de dado técnico" que é
+   a marca registrada do novo visual.
    ═══════════════════════════════════════════════════════════════════════ */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 2px 9px;
-  font-size: 10.5px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
   font-weight: 600;
-  border-radius: 99px;
+  letter-spacing: 0.02em;
+  border-radius: 999px;
   white-space: nowrap;
   border: 1px solid transparent;
 }
@@ -625,18 +691,15 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   TABELAS
+   TABELAS — sólidas, header em mono maiúsculo (referência direta ao
+   .mockup-table / .mockup-row-head da landing).
    ═══════════════════════════════════════════════════════════════════════ */
 .table-glass-wrap {
-  background: rgba(255, 255, 255, 0.045);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--color-glass-bg);
+  border: 1px solid var(--color-glass-border);
   border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 20px 80px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
 }
 
 .table-glass {
@@ -648,10 +711,11 @@
 .table-glass thead th {
   text-align: left;
   padding: 12px 16px;
-  font-size: 11px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.05em;
   color: var(--color-text-dim);
   border-bottom: 1px solid var(--color-glass-border);
 }
@@ -671,7 +735,7 @@
 }
 
 .table-glass tbody tr:hover {
-  background: rgba(255, 255, 255, 0.035);
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .table-glass.table-zebra tbody tr:nth-child(even) {
@@ -679,12 +743,15 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   MODAIS / DIALOGS
+   MODAIS / DIALOGS — overlay ainda usa um blur leve (é o único lugar da
+   landing, o mobile-drawer, que manteve backdrop-filter — faz sentido
+   aqui também, pra separar o modal do conteúdo por trás). O painel em si
+   é sólido.
    ═══════════════════════════════════════════════════════════════════════ */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(5, 5, 8, 0.6);
+  background: var(--color-glass-overlay);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
@@ -696,14 +763,10 @@
 }
 
 .modal-panel {
-  background: rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(34px) saturate(190%);
-  -webkit-backdrop-filter: blur(34px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--color-glass-bg-strong);
+  border: 1px solid var(--color-glass-border);
   border-radius: var(--radius-lg);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 20px 80px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
   max-width: 480px;
   width: 100%;
   max-height: 90vh;
@@ -732,17 +795,13 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   DROPDOWNS / MENUS
+   DROPDOWNS / MENUS — sólidos, sombra em vez de blur.
    ═══════════════════════════════════════════════════════════════════════ */
 .dropdown-menu {
-  background: rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(34px) saturate(180%);
-  -webkit-backdrop-filter: blur(34px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--color-glass-bg-strong);
+  border: 1px solid var(--color-glass-border);
   border-radius: var(--radius-sm);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 12px 40px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
   padding: 6px;
   min-width: 180px;
   animation: slide-down-menu 0.16s var(--ease-out);
@@ -761,7 +820,7 @@
 }
 
 .dropdown-item:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--color-brand-tint);
   color: var(--color-text-primary);
 }
 
@@ -775,37 +834,32 @@
    TOOLTIPS
    ═══════════════════════════════════════════════════════════════════════ */
 .tooltip {
-  background: rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--color-glass-bg-strong);
+  border: 1px solid var(--color-glass-border);
   color: var(--color-text-primary);
   font-size: 11px;
   font-weight: 500;
   padding: 6px 10px;
   border-radius: 6px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
   animation: fade-in 0.12s var(--ease-out);
   pointer-events: none;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   TOASTS
+   TOASTS — a barra de acento na esquerda agora é a cor de marca por
+   padrão (igual aos acentos sólidos da landing), com variantes semânticas.
    ═══════════════════════════════════════════════════════════════════════ */
 .toast {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(34px) saturate(180%);
-  -webkit-backdrop-filter: blur(34px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-left: 3px solid var(--color-accent-violet);
+  background: var(--color-glass-bg-strong);
+  border: 1px solid var(--color-glass-border);
+  border-left: 3px solid var(--color-brand);
   border-radius: var(--radius-sm);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 12px 40px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
   animation: slide-up 0.25s var(--ease-out);
   min-width: 280px;
   max-width: 380px;
@@ -825,7 +879,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   PAGINAÇÃO
+   PAGINAÇÃO — item ativo em marca sólida, sem degradê.
    ═══════════════════════════════════════════════════════════════════════ */
 .pagination {
   display: flex;
@@ -852,11 +906,11 @@
 
 .pagination-item:hover {
   background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--color-glass-border);
 }
 
 .pagination-item.active {
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  background: var(--color-brand);
   color: #fff;
 }
 
@@ -918,30 +972,66 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   AUTH INPUTS (legado — mantido para não quebrar telas existentes)
+   AUTH INPUTS (legado — mantido pra não quebrar telas existentes)
    ═══════════════════════════════════════════════════════════════════════ */
 .auth-input {
   width: 100%;
-  background: #111111;
-  border: 1px solid #222222;
+  background: #232323;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   padding: 11px 13px 11px 40px;
   font-family: "Inter", system-ui, sans-serif;
   font-size: 13px;
-  color: #fafafa;
+  color: #f7f7fa;
   outline: none;
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
 }
 
+.auth-input-with-toggle {
+  padding-right: 40px;
+}
+
 .auth-input::placeholder {
-  color: #3f3f46;
+  color: rgba(247, 247, 250, 0.28);
 }
 
 .auth-input:focus {
-  border-color: #7c3aed;
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px var(--color-brand-tint);
+}
+
+.auth-input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.auth-input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px var(--color-danger-ring);
+}
+
+.auth-input-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  color: rgba(247, 247, 250, 0.28);
+  cursor: pointer;
+  transition: color 0.12s var(--ease-out);
+}
+
+.auth-input-toggle:hover {
+  color: rgba(247, 247, 250, 0.55);
+}
+
+.auth-submit-btn:hover:not(:disabled) {
+  background: var(--color-brand-hover);
+  transform: translateY(-1px);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -962,29 +1052,23 @@
   background: rgba(255, 255, 255, 0.18);
 }
 
+/* ═══════════════════════════════════════════════════════════════════════
+   LOGO ORION — a landing cortou glow/pulse decorativo (o dot do .eyebrow
+   virou estático, .pnode-pulse sumiu). Aqui reduzimos pelo mesmo motivo:
+   sobra 1 anel discreto em vez de 3 anéis + glow pulsante, e o glow de
+   fundo passa a ser fixo (sem "respirar").
+   ═══════════════════════════════════════════════════════════════════════ */
 @keyframes orion-ring {
   0% {
-    transform: scale(0.75);
+    transform: scale(0.8);
     opacity: 0;
   }
   15% {
-    opacity: 0.55;
+    opacity: 0.4;
   }
   100% {
-    transform: scale(2.4);
+    transform: scale(1.9);
     opacity: 0;
-  }
-}
-
-@keyframes orion-glow-pulse {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.9);
-  }
-  50% {
-    opacity: 0.65;
-    transform: scale(1.15);
   }
 }
 
@@ -994,7 +1078,7 @@
     transform: scale(1);
   }
   50% {
-    transform: scale(1.04);
+    transform: scale(1.02);
   }
 }
 
@@ -1005,57 +1089,44 @@
   justify-content: center;
 }
 
-/* Glow suave atrás de tudo */
 .orion-glow {
   position: absolute;
-  inset: -30%;
+  inset: -20%;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(124, 58, 237, 0.35) 0%,
-    rgba(168, 85, 247, 0.15) 45%,
+    rgba(110, 59, 255, 0.22) 0%,
+    rgba(110, 59, 255, 0.08) 45%,
     transparent 75%
   );
   filter: blur(20px);
-  animation: orion-glow-pulse 2.4s ease-in-out infinite;
   pointer-events: none;
 }
 
-/* Anéis com borda em gradiente, via mask */
 .orion-ring {
   position: absolute;
   inset: 0;
   border-radius: 50%;
   padding: 1.5px;
-  background: conic-gradient(
-    from 0deg,
-    #6366f1,
-    #a855f7,
-    #ec4899,
-    #a855f7,
-    #6366f1
-  );
+  background: var(--color-brand);
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: orion-ring 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: orion-ring 2.8s var(--ease-out) infinite;
   pointer-events: none;
 }
 
-.orion-ring:nth-child(2) {
-  animation-delay: 0.8s;
-}
-
+.orion-ring:nth-child(2),
 .orion-ring:nth-child(3) {
-  animation-delay: 1.6s;
+  display: none;
 }
 
 .orion-logo-img {
   position: relative;
   z-index: 2;
-  animation: orion-breathe 2.4s ease-in-out infinite;
+  animation: orion-breathe 2.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1066,9 +1137,15 @@
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════════════
+   AUTH PAGE — painel esquerdo perde o gradiente diagonal (era
+   linear-gradient(160deg, #0d0d1f, #0a0a14)) e vira superfície sólida
+   var(--surface), igual .mockup / .chat-mockup / .quote-mockup na landing.
+   Glow de logo/canto reduzido, mesma lógica do resto do arquivo.
+   ═══════════════════════════════════════════════════════════════════════ */
 .auth-page {
   min-height: 100vh;
-  background: #0a0a0f;
+  background: #171717;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1082,7 +1159,10 @@
   display: flex;
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid #1a1a2e;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    0 8px 24px rgba(110, 59, 255, 0.08);
 }
 
 /* ── Painel esquerdo ── */
@@ -1091,10 +1171,30 @@
   width: 42%;
   flex-direction: column;
   padding: 40px;
-  background: linear-gradient(160deg, #0d0d1f 0%, #0a0a14 100%);
-  border-right: 1px solid #1a1a2e;
+  background: #1c1c1c;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
   position: relative;
   overflow: hidden;
+}
+
+.auth-panel-left::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='700' viewBox='0 0 400 700'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='0.8' stroke-opacity='0.22'%3E%3Cline x1='40' y1='80' x2='120' y2='140'/%3E%3Cline x1='120' y1='140' x2='90' y2='230'/%3E%3Cline x1='260' y1='60' x2='330' y2='120'/%3E%3Cline x1='330' y1='120' x2='300' y2='210'/%3E%3Cline x1='60' y1='460' x2='150' y2='500'/%3E%3Cline x1='150' y1='500' x2='120' y2='590'/%3E%3Cline x1='240' y1='380' x2='320' y2='430'/%3E%3Cline x1='320' y1='430' x2='280' y2='520'/%3E%3Cline x1='50' y1='560' x2='130' y2='600'/%3E%3Cline x1='130' y1='600' x2='170' y2='670'/%3E%3Cline x1='230' y1='580' x2='300' y2='630'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Ccircle cx='40' cy='80' r='2'/%3E%3Ccircle cx='120' cy='140' r='2'/%3E%3Ccircle cx='90' cy='230' r='2'/%3E%3Ccircle cx='260' cy='60' r='2'/%3E%3Ccircle cx='330' cy='120' r='2'/%3E%3Ccircle cx='300' cy='210' r='2'/%3E%3Ccircle cx='60' cy='460' r='2'/%3E%3Ccircle cx='150' cy='500' r='2'/%3E%3Ccircle cx='120' cy='590' r='2'/%3E%3Ccircle cx='240' cy='380' r='2'/%3E%3Ccircle cx='320' cy='430' r='2'/%3E%3Ccircle cx='280' cy='520' r='2'/%3E%3Ccircle cx='50' cy='560' r='2'/%3E%3Ccircle cx='130' cy='600' r='2'/%3E%3Ccircle cx='170' cy='670' r='2'/%3E%3Ccircle cx='230' cy='580' r='2'/%3E%3Ccircle cx='300' cy='630' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}
+
+.auth-glow,
+.auth-hero,
+.auth-stats {
+  position: relative;
+  z-index: 1;
 }
 
 @media (min-width: 768px) {
@@ -1116,7 +1216,7 @@
   height: 320px;
   background: radial-gradient(
     circle,
-    rgba(124, 58, 237, 0.12) 0%,
+    rgba(110, 59, 255, 0.08) 0%,
     transparent 70%
   );
 }
@@ -1128,7 +1228,7 @@
   height: 200px;
   background: radial-gradient(
     circle,
-    rgba(168, 85, 247, 0.07) 0%,
+    rgba(110, 59, 255, 0.05) 0%,
     transparent 70%
   );
 }
@@ -1151,53 +1251,52 @@
   width: 88px;
   height: 88px;
   object-fit: contain;
-  filter: drop-shadow(0 0 16px rgba(124, 58, 237, 0.5))
-    drop-shadow(0 0 32px rgba(168, 85, 247, 0.3));
+  filter: drop-shadow(0 0 12px rgba(110, 59, 255, 0.35));
 }
 
 .auth-logo-sm {
   width: 40px;
   height: 40px;
   object-fit: contain;
-  filter: drop-shadow(0 0 8px rgba(124, 58, 237, 0.5));
 }
 
 .auth-brand {
-  font-size: 13px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
   font-weight: 600;
-  color: #6366f1;
-  letter-spacing: 0.5px;
+  color: var(--color-brand);
+  letter-spacing: 0.06em;
 }
 
 .auth-brand-sm {
   font-size: 16px;
   font-weight: 700;
-  color: #e2e8f0;
+  color: #f7f7fa;
 }
 
 .auth-brand-suffix {
-  color: #a855f7;
+  color: var(--color-brand);
 }
 
 .auth-heading {
   font-size: 32px;
   font-weight: 800;
   line-height: 1.15;
-  color: #f1f5f9;
-  letter-spacing: -0.8px;
+  color: #f7f7fa;
+  letter-spacing: -0.02em;
   margin-top: 8px;
 }
 
 .auth-description {
   font-size: 13.5px;
   line-height: 1.7;
-  color: #475569;
+  color: rgba(247, 247, 250, 0.4);
   margin-top: 14px;
   max-width: 240px;
 }
 
 .auth-stats {
-  border-top: 1px solid #1a1a2e;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   padding-top: 24px;
   margin-top: 32px;
   display: flex;
@@ -1211,16 +1310,18 @@
 }
 
 .auth-stat-value {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 19px;
   font-weight: 700;
-  color: #e2e8f0;
-  letter-spacing: -0.5px;
+  color: #f7f7fa;
+  letter-spacing: -0.02em;
 }
 
 .auth-stat-label {
-  font-size: 11px;
-  color: #334155;
-  letter-spacing: 0.3px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  color: rgba(247, 247, 250, 0.28);
+  letter-spacing: 0.04em;
 }
 
 /* ── Painel direito ── */
@@ -1230,7 +1331,7 @@
   flex-direction: column;
   justify-content: center;
   padding: 32px;
-  background: #0a0a0f;
+  background: #171717;
 }
 
 @media (min-width: 768px) {
@@ -1259,18 +1360,18 @@
 .auth-title {
   font-size: 24px;
   font-weight: 700;
-  color: #f1f5f9;
-  letter-spacing: -0.5px;
+  color: #f7f7fa;
+  letter-spacing: -0.02em;
   margin-bottom: 6px;
 }
 
 .auth-subtitle {
   font-size: 13.5px;
-  color: #334155;
+  color: rgba(247, 247, 250, 0.28);
 }
 
 .auth-subtitle-highlight {
-  color: #7c3aed;
+  color: var(--color-brand);
   font-weight: 500;
 }
 
@@ -1299,8 +1400,8 @@
 .auth-field-label {
   font-size: 12px;
   font-weight: 500;
-  color: #64748b;
-  letter-spacing: 0.2px;
+  color: rgba(247, 247, 250, 0.4);
+  letter-spacing: 0.02em;
 }
 
 .auth-input-wrap {
@@ -1312,13 +1413,13 @@
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: #2e3650;
+  color: rgba(247, 247, 250, 0.24);
   pointer-events: none;
 }
 
 .auth-field-error {
   font-size: 11px;
-  color: #f87171;
+  color: var(--color-danger);
 }
 
 .auth-forgot-row {
@@ -1329,23 +1430,29 @@
 
 .auth-forgot-link {
   font-size: 11.5px;
-  color: #475569;
+  color: rgba(247, 247, 250, 0.4);
   text-decoration: none;
 }
 
 .auth-submit-btn {
   width: 100%;
   padding: 13px;
-  background: linear-gradient(135deg, #6366f1, #7c3aed);
+  background: var(--color-brand);
   border: none;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 14px;
   font-weight: 700;
   color: #fff;
   cursor: pointer;
   margin-top: 6px;
-  letter-spacing: -0.1px;
-  transition: opacity 0.15s;
+  letter-spacing: -0.01em;
+  transition:
+    background 0.2s var(--ease-out),
+    opacity 0.15s;
+}
+
+.auth-submit-btn:hover:not(:disabled) {
+  background: var(--color-brand-hover);
 }
 
 .auth-submit-btn:disabled {
@@ -1355,12 +1462,12 @@
 .auth-footer-text {
   text-align: center;
   font-size: 12.5px;
-  color: #334155;
+  color: rgba(247, 247, 250, 0.28);
   margin-top: 2px;
 }
 
 .auth-footer-link {
-  color: #a855f7;
+  color: var(--color-brand);
   text-decoration: none;
   font-weight: 600;
 }
@@ -1375,8 +1482,8 @@
 .auth-success-icon {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #6366f1, #7c3aed);
+  border-radius: 10px;
+  background: var(--color-brand);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1385,21 +1492,21 @@
 .auth-success-title {
   font-size: 22px;
   font-weight: 700;
-  color: #f1f5f9;
-  letter-spacing: -0.4px;
+  color: #f7f7fa;
+  letter-spacing: -0.02em;
   margin-bottom: 8px;
 }
 
 .auth-success-text {
   font-size: 13.5px;
-  color: #64748b;
+  color: rgba(247, 247, 250, 0.4);
   line-height: 1.6;
 }
 
 .auth-back-link {
   font-size: 13px;
   font-weight: 600;
-  color: #a855f7;
+  color: var(--color-brand);
   text-decoration: none;
   margin-top: 4px;
   display: inline-block;
@@ -1408,6 +1515,38 @@
 .auth-link {
   font-size: 13px;
   font-weight: 600;
-  color: #a855f7;
+  color: var(--color-brand);
   text-decoration: none;
 }
+
+.dashboard-stats-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.dashboard-panels-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .dashboard-panels-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.table-glass tbody tr:hover {
+  background: var(--color-brand-tint);
+}
+
+/* index.css do sistema — v2, alinhado à landing */
