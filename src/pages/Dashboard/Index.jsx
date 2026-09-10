@@ -480,8 +480,8 @@ export function Dashboard() {
           )}
 
           <div className="dashboard-stats-grid" style={{ gridTemplateColumns }}>
-            {STAT_CARDS.map((card) => (
-              <StatCard key={card.key} {...card} />
+            {STAT_CARDS.map(({ key, ...card }) => (
+              <StatCard key={key} {...card} />
             ))}
           </div>
 

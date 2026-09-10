@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useMemo } from "react";
-import api from "@/services/api";
+import api, { setAccessToken } from "@/services/api";
 import { connectSocket, disconnectSocket, getSocket } from "@/lib/socket";
 
 export const AuthContext = createContext({});
@@ -27,21 +27,21 @@ export function AuthProvider({ children }) {
   }
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-
+    // Não há mais token em localStorage pra checar. O refresh token
+    // já está no cookie httpOnly (se existir) — tenta trocar por um
+    // access token novo direto na carga da página.
     api
-      .get("/users/me")
+      .post("/auth/refresh")
+      .then(({ data }) => {
+        setAccessToken(data.token);
+        return api.get("/users/me");
+      })
       .then(({ data }) => {
         setUser(data);
         connectSocket();
       })
       .catch(() => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("refreshToken");
+        setAccessToken(null);
       })
       .finally(() => setLoading(false));
   }, []);
@@ -66,8 +66,7 @@ export function AuthProvider({ children }) {
 
   async function login(email, password) {
     const { data } = await api.post("/auth/login", { email, password });
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("refreshToken", data.refreshToken);
+    setAccessToken(data.token);
 
     const { data: userData } = await api.get("/users/me");
     setUser(userData);
@@ -77,10 +76,8 @@ export function AuthProvider({ children }) {
   }
 
   async function logout() {
-    const refreshToken = localStorage.getItem("refreshToken");
-    await api.post("/auth/logout", { refreshToken }).catch(() => {});
-    localStorage.removeItem("token");
-    localStorage.removeItem("refreshToken");
+    await api.post("/auth/logout").catch(() => {});
+    setAccessToken(null);
     disconnectSocket();
     setUser(null);
   }

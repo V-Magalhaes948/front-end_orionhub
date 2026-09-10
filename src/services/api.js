@@ -1,20 +1,33 @@
 import axios from "axios";
 
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
+
+// Access token em memória — nunca em localStorage (evita roubo via XSS).
+// Refresh token não passa mais pelo JS: fica em cookie httpOnly, o
+// browser manda automaticamente com withCredentials.
+let accessToken = null;
+
+export function setAccessToken(token) {
+  accessToken = token;
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:3001",
+  baseURL: BASE_URL,
+  withCredentials: true, // ESSENCIAL: envia/recebe o cookie de refresh
 });
 
 // Injeta o token em toda requisição
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
   return config;
 });
 
 function forceLogoutRedirect() {
-  localStorage.removeItem("token");
-  localStorage.removeItem("refreshToken");
-  window.location.href = "/login";
+  setAccessToken(null);
+  // Evita reload em loop se já estiver na tela de login
+  if (window.location.pathname !== "/login") {
+    window.location.href = "/login";
+  }
 }
 
 // Tenta refresh quando recebe 401
@@ -36,7 +49,13 @@ api.interceptors.response.use(
   async (error) => {
     const original = error.config;
 
-    if (error.response?.status !== 401 || original._retry) {
+    // Nunca tenta "refresh do refresh" — um 401 em /auth/refresh ou
+    // /auth/login significa que não há sessão válida, ponto final.
+    const isAuthEndpoint =
+      original?.url?.includes("/auth/refresh") ||
+      original?.url?.includes("/auth/login");
+
+    if (error.response?.status !== 401 || original._retry || isAuthEndpoint) {
       return Promise.reject(error);
     }
 
@@ -56,17 +75,14 @@ api.interceptors.response.use(
     isRefreshing = true;
 
     try {
-      const refreshToken = localStorage.getItem("refreshToken");
-      if (!refreshToken) throw new Error("No refresh token");
-
+      // Sem body: o refresh token vai no cookie httpOnly, não no JS
       const { data } = await axios.post(
-        `${import.meta.env.VITE_API_URL || "http://localhost:3001"}/auth/refresh`,
-        { refreshToken },
+        `${BASE_URL}/auth/refresh`,
+        {},
+        { withCredentials: true },
       );
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("refreshToken", data.refreshToken);
-
+      setAccessToken(data.token);
       api.defaults.headers.Authorization = `Bearer ${data.token}`;
       original.headers.Authorization = `Bearer ${data.token}`;
 
